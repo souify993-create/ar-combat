@@ -5,6 +5,7 @@ on:
     branches:
       - fix/first-person-weapon-framing
     paths:
+      - ".github/workflows/awm-blender-build.yml"
       - "tools/blender/**"
       - "public/assets/weapons/awm_first_person.glb"
   workflow_dispatch:
