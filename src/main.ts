@@ -40,9 +40,10 @@ function spawnTarget(){
  targetTimer=window.setTimeout(()=>{target.classList.remove('visible');targetVisible=false;say('TARGET LOST');if(stream)window.setTimeout(spawnTarget,850)},7000);
 }
 function shoot(){
- if(!stream)return;
- if(ammo<=0){say('RELOAD REQUIRED');return}
+ if(!stream||reloading)return;
+ if(ammo<=0){say('MAGAZINE EMPTY · RELOAD');reload();return}
  ammo--; updateAmmo();
+ if(ammo===0&&reserve>0)window.setTimeout(reload,350);
  fire.classList.remove('kick');void fire.offsetWidth;fire.classList.add('kick');
  if(targetVisible){
   clearTimeout(targetTimer);target.classList.remove('visible');targetVisible=false;
