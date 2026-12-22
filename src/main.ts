@@ -70,6 +70,7 @@ aimButton.addEventListener('pointerup',releaseAim);aimButton.addEventListener('p
 $('exit-btn').addEventListener('click',()=>{aimHeld=false;playWeaponAction('AWM_Idle',true);stream?.getTracks().forEach(t=>t.stop());stream=null;window.clearTimeout(reloadTimer);reloading=false;document.querySelector('.game')!.classList.remove('playing');video.srcObject=null;fire.disabled=true;$<HTMLButtonElement>('reload-btn').disabled=true;$('cam-state').textContent='CAMERA OFF';$('welcome').classList.remove('hidden');target.classList.remove('visible');targetVisible=false;say('CAMERA STOPPED')});
 $('loadout-btn').addEventListener('click',()=>$('loadout').classList.toggle('hidden'));
 document.querySelectorAll<HTMLButtonElement>('[data-weapon]').forEach(b=>b.addEventListener('click',()=>{
+ if(reloading)return;
  selected=b.dataset.weapon as WeaponId;aimHeld=false;$('aim-btn').classList.toggle('hidden',selected!=='awm');$<HTMLButtonElement>('aim-btn').disabled=selected!=='awm'||!stream;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();$('weapon-label').textContent=weaponNames[selected];
  document.querySelectorAll('[data-weapon]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('loadout').classList.add('hidden');buildWeapon(selected);
 }));
@@ -109,6 +110,21 @@ function playWeaponAction(name:string,loop=false){
  else{action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
  action.fadeIn(.055).play();
  currentWeaponAction=action;
+ // The AWM reload is authored across three synchronized GLB actions:
+ // arm pose + magazine extraction/seating + bolt cycle.
+ if(name==='AWM_Reload_Blockout'){
+  for(const partName of ['AWM_Magazine_Reload','AWM_Bolt_Cycle']){
+   const partAction=weaponActions.get(partName);
+   if(!partAction)continue;
+   partAction.reset();
+   partAction.enabled=true;
+   partAction.setLoop(THREE.LoopOnce,1);
+   partAction.clampWhenFinished=true;
+   partAction.setEffectiveTimeScale(1);
+   partAction.setEffectiveWeight(1);
+   partAction.fadeIn(.055).play();
+  }
+ }
  if(!loop&&activeMixer){
   const onFinished=(event:any)=>{
    if(event.action!==action)return;
