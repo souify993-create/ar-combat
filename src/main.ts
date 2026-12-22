@@ -82,7 +82,9 @@ scene.add(new THREE.HemisphereLight(0xe4efff,0x29251f,2.1));
 const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(-3,5,5);scene.add(light);
 let group=new THREE.Group();scene.add(group);
 const loader=new GLTFLoader();
-let loadToken=0;\nlet recoil=0, reloadMotion=0, idleBob=0;\nconst weaponHome=new THREE.Vector3(.10,-.18,0);
+let loadToken=0;
+let recoil=0, reloadMotion=0, idleBob=0;
+const weaponHome=new THREE.Vector3(.10,-.18,0);
 const assetPaths:Partial<Record<WeaponId,string>>={awm:'/assets/weapons/awm_sniper_rifle.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
@@ -117,4 +119,17 @@ function buildWeapon(id:WeaponId){
 buildWeapon(selected);
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas.parentElement!);resize();
-function animate(){\n const t=performance.now()*.001;\n recoil*=.84;\n if(group.children.length){\n  const reloadDip=reloading?Math.sin(t*8)*.035:0;\n  const sway=Math.sin(t*1.7)*.009;\n  group.position.x=THREE.MathUtils.lerp(group.position.x,weaponHome.x+sway,.12);\n  group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil-reloadDip,.18);\n  group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,-.10+recoil*.42+(reloading?-.12:0),.16);\n  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,-.36+Math.sin(t*1.1)*.012,.08);\n  group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,-.16+(reloading?Math.sin(t*5)*.045:0),.12);\n }\n renderer.render(scene,camera);requestAnimationFrame(animate)\n}animate();
+function animate(){
+ const t=performance.now()*.001;
+ recoil*=.84;
+ if(group.children.length){
+  const reloadDip=reloading?Math.sin(t*8)*.035:0;
+  const sway=Math.sin(t*1.7)*.009;
+  group.position.x=THREE.MathUtils.lerp(group.position.x,weaponHome.x+sway,.12);
+  group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil-reloadDip,.18);
+  group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,-.10+recoil*.42+(reloading?-.12:0),.16);
+  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,-.36+Math.sin(t*1.1)*.012,.08);
+  group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,-.16+(reloading?Math.sin(t*5)*.045:0),.12);
+ }
+ renderer.render(scene,camera);requestAnimationFrame(animate)
+}animate();
