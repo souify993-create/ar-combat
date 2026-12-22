@@ -1,0 +1,162 @@
+"""
+Cairo Combat — AWM first-person animation authoring helper
+Run with Blender 4.x:
+  blender --background --python tools/blender/prepare_awm.py
+
+This is a first animation pass for the existing AWM first-person GLB.
+It preserves the imported mesh/materials and creates named armature actions.
+It intentionally does NOT pretend to be a final hand-authored reload: the
+magazine/bolt are separate mesh nodes and need pivot/constraint validation
+in Blender before their movement can be exported convincingly.
+"""
+import bpy
+import os
+import math
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+ASSET_DIR = os.path.join(ROOT, "public", "assets", "weapons")
+SOURCE = os.path.join(ASSET_DIR, "awm_first_person.glb")
+OUTPUT = os.path.join(ASSET_DIR, "awm_first_person_animated.glb")
+FPS = 30
+
+def clear_scene():
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.ops.object.delete(use_global=False)
+    for datablocks in (bpy.data.actions,):
+        for block in list(datablocks):
+            if block.users == 0:
+                datablocks.remove(block)
+
+def find_armature():
+    candidates = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"]
+    if not candidates:
+        raise RuntimeError("No armature found in AWM GLB")
+    # Prefer the first-person rig by name, otherwise the largest skeleton.
+    return next((o for o in candidates if "FPRig" in o.name), candidates[0])
+
+def set_pose(arm, values):
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="POSE")
+    for bone in arm.pose.bones:
+        bone.rotation_mode = "XYZ"
+        bone.location = (0.0, 0.0, 0.0)
+        bone.rotation_euler = (0.0, 0.0, 0.0)
+    for name, loc, rot in values:
+        bone = arm.pose.bones.get(name)
+        if bone is None:
+            print("Skipping missing bone:", name)
+            continue
+        bone.location = loc
+        bone.rotation_euler = tuple(math.radians(v) for v in rot)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+def key_pose(arm, frame, values):
+    set_pose(arm, values)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="POSE")
+    for name, _, _ in values:
+        bone = arm.pose.bones.get(name)
+        if bone:
+            bone.keyframe_insert(data_path="location", frame=frame, group=name)
+            bone.keyframe_insert(data_path="rotation_euler", frame=frame, group=name)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+def make_action(arm, name, keys, end_frame):
+    action = bpy.data.actions.new(name)
+    arm.animation_data_create()
+    arm.animation_data.action = action
+    for frame, pose in keys:
+        key_pose(arm, frame, pose)
+    # Smooth interpolation for natural movement; preserve endpoints.
+    for fc in action.fcurves:
+        for key in fc.keyframe_points:
+            key.interpolation = "BEZIER"
+            key.handle_left_type = "AUTO_CLAMPED"
+            key.handle_right_type = "AUTO_CLAMPED"
+    action["fps"] = FPS
+    action["clip_length_frames"] = end_frame
+    return action
+
+def main():
+    if not os.path.exists(SOURCE):
+        raise FileNotFoundError("Missing source asset: " + SOURCE)
+
+    clear_scene()
+    bpy.ops.import_scene.gltf(filepath=SOURCE)
+    arm = find_armature()
+    print("Using armature:", arm.name)
+    print("Available bones:", ", ".join(b.name for b in arm.data.bones))
+
+    # Bone names verified in the supplied AWM rig. Small, additive first-person
+    # poses are deliberately conservative so the original weapon grip remains.
+    idle = [
+        (1, []),
+        (16, [("Forearm_L", (0, 0, 0.002), (0.25, 0, -0.35)),
+              ("Forearm_R", (0, 0, -0.002), (-0.2, 0, 0.3))]),
+        (31, []),
+    ]
+    aim = [
+        (1, []),
+        (8, [("UpArm_L", (0, 0, 0), (-1.0, 0, 0.4)),
+             ("Forearm_L", (0, 0, 0), (-1.4, 0, 0.2)),
+             ("UpArm_R", (0, 0, 0), (0.8, 0, -0.3)),
+             ("Forearm_R", (0, 0, 0), (1.1, 0, -0.2))]),
+        (16, [("UpArm_L", (0, 0, 0), (-1.0, 0, 0.4)),
+              ("Forearm_L", (0, 0, 0), (-1.4, 0, 0.2)),
+              ("UpArm_R", (0, 0, 0), (0.8, 0, -0.3)),
+              ("Forearm_R", (0, 0, 0), (1.1, 0, -0.2))]),
+    ]
+    fire = [
+        (1, []),
+        (2, [("Forearm_L", (0, 0, -0.012), (-2.2, 0, 0)),
+             ("Forearm_R", (0, 0, -0.018), (-2.8, 0, 0)),
+             ("Hand_R", (0, 0, -0.006), (-1.0, 0, 0))]),
+        (4, [("Forearm_L", (0, 0, 0.004), (0.5, 0, 0)),
+             ("Forearm_R", (0, 0, 0.006), (0.7, 0, 0))]),
+        (9, []),
+    ]
+    reload = [
+        (1, []),
+        (7, [("UpArm_L", (0, 0, 0), (7, 0, 4)),
+             ("Forearm_L", (0, 0, 0), (18, 0, 8)),
+             ("Hand_L", (0, 0, 0), (12, 0, 5)),
+             ("UpArm_R", (0, 0, 0), (-2, 0, -2)),
+             ("Forearm_R", (0, 0, 0), (4, 0, -2))]),
+        (15, [("UpArm_L", (0, 0, 0), (13, 0, 8)),
+              ("Forearm_L", (0, 0, 0), (28, 0, 14)),
+              ("Hand_L", (0, 0, 0), (20, 0, 8)),
+              ("UpArm_R", (0, 0, 0), (-4, 0, -2)),
+              ("Forearm_R", (0, 0, 0), (8, 0, -3))]),
+        (24, [("UpArm_L", (0, 0, 0), (5, 0, 3)),
+              ("Forearm_L", (0, 0, 0), (12, 0, 5)),
+              ("Hand_L", (0, 0, 0), (8, 0, 3))]),
+        (36, []),
+    ]
+
+    actions = [
+        make_action(arm, "AWM_Idle", idle, 31),
+        make_action(arm, "AWM_Aim", aim, 16),
+        make_action(arm, "AWM_Fire", fire, 9),
+        make_action(arm, "AWM_Reload_Blockout", reload, 36),
+    ]
+
+    # Export all authored actions as independent glTF animations.
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.context.scene.render.fps = FPS
+    bpy.ops.export_scene.gltf(
+        filepath=OUTPUT,
+        export_format="GLB",
+        use_selection=False,
+        export_animations=True,
+        export_animation_mode="ACTIONS",
+        export_skins=True,
+        export_morph=True,
+        export_apply=False,
+    )
+    print("Exported:", OUTPUT)
+    print("Actions:", ", ".join(a.name for a in actions))
+    print("NOTE: Reload is a pose blockout; validate grips and animate magazine/bolt pivots next.")
+
+if __name__ == "__main__":
+    main()
