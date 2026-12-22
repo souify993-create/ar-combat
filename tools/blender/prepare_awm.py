@@ -77,6 +77,22 @@ def make_action(arm, name, keys, end_frame):
     action["clip_length_frames"] = end_frame
     return action
 
+def make_object_action(obj, name, keyed_locations, end_frame):
+    """Animate a separate GLB part while preserving its authored rest transform."""
+    if obj is None:
+        raise RuntimeError("Missing AWM part required for animation: " + name)
+    action = bpy.data.actions.new(name)
+    obj.animation_data_create()
+    obj.animation_data.action = action
+    rest = obj.location.copy()
+    for frame, offset in keyed_locations:
+        obj.location = rest + offset
+        obj.keyframe_insert(data_path="location", frame=frame, group=obj.name)
+    obj.location = rest
+    action["fps"] = FPS
+    action["clip_length_frames"] = end_frame
+    return action
+
 def main():
     if not os.path.exists(SOURCE):
         raise FileNotFoundError("Missing source asset: " + SOURCE)
@@ -86,6 +102,12 @@ def main():
     arm = find_armature()
     print("Using armature:", arm.name)
     print("Available bones:", ", ".join(b.name for b in arm.data.bones))
+    # These are independent authored GLB nodes, not guessed mesh bounds.
+    magazine = bpy.data.objects.get("Magazine")
+    charging_handle = bpy.data.objects.get("ChargingHandle")
+    if magazine is None or charging_handle is None:
+        raise RuntimeError("AWM GLB is missing the Magazine or ChargingHandle node")
+    print("Reload parts:", magazine.name, charging_handle.name)
 
     # Bone names verified in the supplied AWM rig. Small, additive first-person
     # poses are deliberately conservative so the original weapon grip remains.
@@ -115,29 +137,52 @@ def main():
              ("Forearm_R", (0, 0, 0.006), (0.7, 0, 0))]),
         (9, []),
     ]
+    # A longer reload beat: support hand reaches the magazine, pulls it free,
+    # seats the replacement, then returns to the foregrip.
     reload = [
         (1, []),
-        (7, [("UpArm_L", (0, 0, 0), (7, 0, 4)),
+        (9, [("UpArm_L", (0, 0, 0), (7, 0, 4)),
              ("Forearm_L", (0, 0, 0), (18, 0, 8)),
              ("Hand_L", (0, 0, 0), (12, 0, 5)),
              ("UpArm_R", (0, 0, 0), (-2, 0, -2)),
              ("Forearm_R", (0, 0, 0), (4, 0, -2))]),
-        (15, [("UpArm_L", (0, 0, 0), (13, 0, 8)),
+        (22, [("UpArm_L", (0, 0, 0), (13, 0, 8)),
               ("Forearm_L", (0, 0, 0), (28, 0, 14)),
               ("Hand_L", (0, 0, 0), (20, 0, 8)),
               ("UpArm_R", (0, 0, 0), (-4, 0, -2)),
               ("Forearm_R", (0, 0, 0), (8, 0, -3))]),
-        (24, [("UpArm_L", (0, 0, 0), (5, 0, 3)),
+        (34, [("UpArm_L", (0, 0, 0), (13, 0, 8)),
+              ("Forearm_L", (0, 0, 0), (28, 0, 14)),
+              ("Hand_L", (0, 0, 0), (20, 0, 8))]),
+        (47, [("UpArm_L", (0, 0, 0), (5, 0, 3)),
               ("Forearm_L", (0, 0, 0), (12, 0, 5)),
               ("Hand_L", (0, 0, 0), (8, 0, 3))]),
-        (36, []),
+        (63, []),
     ]
 
     actions = [
         make_action(arm, "AWM_Idle", idle, 31),
         make_action(arm, "AWM_Aim", aim, 16),
         make_action(arm, "AWM_Fire", fire, 9),
-        make_action(arm, "AWM_Reload_Blockout", reload, 36),
+        make_action(arm, "AWM_Reload_Blockout", reload, 63),
+        # Animate the actual separate GLB parts in the same reload window.
+        # The magazine travels down to clear the receiver, then returns to seat.
+        make_object_action(magazine, "AWM_Magazine_Reload", [
+            (1, (0.0, 0.0, 0.0)),
+            (15, (0.0, -0.20, 0.0)),
+            (27, (0.0, -0.20, 0.0)),
+            (43, (0.0, 0.0, 0.0)),
+            (63, (0.0, 0.0, 0.0)),
+        ], 63),
+        # AWM bolt handle cycles rearward and returns after the magazine seats.
+        make_object_action(charging_handle, "AWM_Bolt_Cycle", [
+            (1, (0.0, 0.0, 0.0)),
+            (43, (0.0, 0.0, 0.0)),
+            (48, (0.0, 0.0, 0.075)),
+            (53, (0.0, 0.0, 0.075)),
+            (58, (0.0, 0.0, 0.0)),
+            (63, (0.0, 0.0, 0.0)),
+        ], 63),
     ]
 
     # Export all authored actions as independent glTF animations.
@@ -155,7 +200,7 @@ def main():
     )
     print("Exported:", OUTPUT)
     print("Actions:", ", ".join(a.name for a in actions))
-    print("NOTE: Reload is a pose blockout; validate grips and animate magazine/bolt pivots next.")
+    print("NOTE: Reload now includes separately animated magazine and charging-handle nodes; verify their travel and hand contact in runtime before calling it final.")
 
 if __name__ == "__main__":
     main()
