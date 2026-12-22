@@ -211,8 +211,9 @@ function animate(){
  if(group.children.length){
   const reloadDip=reloading?Math.sin(t*8)*.035:0;
   const sway=Math.sin(t*1.7)*.009;
-  group.position.x=THREE.MathUtils.lerp(group.position.x,weaponHome.x+sway,.12);
-  group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil*.18-reloadDip,.18);
+  const home=weaponHomes[selected];
+  group.position.x=THREE.MathUtils.lerp(group.position.x,home.x+sway,.12);
+  group.position.y=THREE.MathUtils.lerp(group.position.y,home.y-recoil*.18-reloadDip,.18);
   group.position.z=THREE.MathUtils.lerp(group.position.z,recoil*.28,.2);
   group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,recoil*.42+(reloading?-.08:0),.16);
   group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,weaponHomeRotationY[selected]+Math.sin(t*1.1)*.008,.08);
