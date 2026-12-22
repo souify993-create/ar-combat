@@ -51,6 +51,41 @@ jobs:
         env:
           AWM_SOURCE: /tmp/awm_first_person_uncompressed.glb
         run: blender --background --python tools/blender/prepare_awm.py
+      - name: Validate AWM clips and moving parts
+        run: |
+          python - <<'PY'
+          import json, struct
+          path = "public/assets/weapons/awm_first_person_animated.glb"
+          with open(path, "rb") as f:
+              data = f.read()
+          if data[:4] != b"glTF":
+              raise SystemExit("Generated AWM file is not a GLB")
+          json_length = struct.unpack_from("<I", data, 12)[0]
+          gltf = json.loads(data[20:20 + json_length])
+          animations = {clip["name"]: clip for clip in gltf.get("animations", [])}
+          required = {
+              "AWM_Idle", "AWM_Aim", "AWM_Aim_Hold", "AWM_Aim_Release",
+              "AWM_Fire", "AWM_Reload_Blockout",
+              "AWM_Magazine_Reload", "AWM_Bolt_Cycle",
+          }
+          missing = required - set(animations)
+          if missing:
+              raise SystemExit("Missing AWM animation clips: " + ", ".join(sorted(missing)))
+          nodes = gltf.get("nodes", [])
+          def targets(name):
+              return {
+                  nodes[channel["target"]["node"]].get("name")
+                  for channel in animations[name].get("channels", [])
+              }
+          if "Magazine" not in targets("AWM_Magazine_Reload"):
+              raise SystemExit("Magazine reload clip does not animate the Magazine node")
+          if "ChargingHandle" not in targets("AWM_Bolt_Cycle"):
+              raise SystemExit("Bolt cycle clip does not animate ChargingHandle")
+          aim_targets = targets("AWM_Aim_Hold")
+          if not {"Forearm_L", "Forearm_R"}.issubset(aim_targets):
+              raise SystemExit("Aim hold clip is missing one or both forearms")
+          print("AWM GLB validated:", ", ".join(sorted(required)))
+          PY
       - name: Commit generated AWM asset
         run: |
           git config user.name "github-actions[bot]"
