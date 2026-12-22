@@ -31,7 +31,7 @@ const stage=$<HTMLElement>('app'),video=$<HTMLVideoElement>('camera'),target=$<H
 const fire=$<HTMLButtonElement>('fire-btn'),message=$<HTMLElement>('message');
 function say(s:string){message.textContent=s}
 function updateAmmo(){ $('ammo-count').innerHTML=ammo+' <i>/ '+reserve+'</i>'; const rb=$<HTMLButtonElement>('reload-btn'); rb.disabled=!stream||reloading||reserve===0||ammo===ammoConfig[selected].mag; rb.textContent=reloading?'RELOADING…':'↻ RELOAD'; }
-function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true; fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
+function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true;reloadMotion=1; fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;reloadMotion=0;fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
 function spawnTarget(){
  if(!stream||targetVisible)return;
  target.style.left=(19+Math.random()*62)+'%';target.style.top=(22+Math.random()*42)+'%';
@@ -42,7 +42,7 @@ function spawnTarget(){
 function shoot(){
  if(!stream||reloading)return;
  if(ammo<=0){say('MAGAZINE EMPTY · RELOAD');reload();return}
- ammo--; updateAmmo();
+ ammo--; recoil=Math.min(recoil+.22,.48); updateAmmo();
  if(ammo===0&&reserve>0)window.setTimeout(reload,350);
  fire.classList.remove('kick');void fire.offsetWidth;fire.classList.add('kick');
  if(targetVisible){
@@ -82,7 +82,7 @@ scene.add(new THREE.HemisphereLight(0xe4efff,0x29251f,2.1));
 const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(-3,5,5);scene.add(light);
 let group=new THREE.Group();scene.add(group);
 const loader=new GLTFLoader();
-let loadToken=0;
+let loadToken=0;\nlet recoil=0, reloadMotion=0, idleBob=0;\nconst weaponHome=new THREE.Vector3(.10,-.18,0);
 const assetPaths:Partial<Record<WeaponId,string>>={awm:'/assets/weapons/awm_sniper_rifle.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
@@ -117,4 +117,4 @@ function buildWeapon(id:WeaponId){
 buildWeapon(selected);
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas.parentElement!);resize();
-function animate(){if(group.children.length)group.rotation.y=-.36+Math.sin(performance.now()*.0005)*.012;renderer.render(scene,camera);requestAnimationFrame(animate)}animate();
+function animate(){\n const t=performance.now()*.001;\n recoil*=.84;\n if(group.children.length){\n  const reloadDip=reloading?Math.sin(t*8)*.035:0;\n  const sway=Math.sin(t*1.7)*.009;\n  group.position.x=THREE.MathUtils.lerp(group.position.x,weaponHome.x+sway,.12);\n  group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil-reloadDip,.18);\n  group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,-.10+recoil*.42+(reloading?-.12:0),.16);\n  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,-.36+Math.sin(t*1.1)*.012,.08);\n  group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,-.16+(reloading?Math.sin(t*5)*.045:0),.12);\n }\n renderer.render(scene,camera);requestAnimationFrame(animate)\n}animate();
