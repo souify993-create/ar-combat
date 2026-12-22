@@ -45,11 +45,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y blender python3-numpy
       - name: Remove meshopt compression for Blender import
-        run: npx --yes @gltf-transform/cli copy public/assets/weapons/awm_first_person.glb /tmp/awm_first_person_uncompressed.glb\n      - name: Verify Blender GLB importer dependencies
+        run: npx --yes @gltf-transform/cli copy public/assets/weapons/awm_first_person.glb /tmp/awm_first_person_uncompressed.glb
+      - name: Verify Blender GLB importer dependencies
         run: blender --background --python-expr "import numpy; import bpy; print('Blender NumPy OK:', numpy.__version__)"
       - name: Build animated AWM GLB
+        env:
+          AWM_SOURCE: /tmp/awm_first_person_uncompressed.glb
         run: blender --background --python tools/blender/prepare_awm.py
-      - name: Commit generated AWM asset\n        run: |\n          git config user.name "github-actions[bot]"\n          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"\n          git add public/assets/weapons/awm_first_person_animated.glb\n          git commit -m "Build animated AWM first-person asset" || exit 0\n          git push\n      - name: Upload animated AWM
+      - name: Commit generated AWM asset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/assets/weapons/awm_first_person_animated.glb
+          git commit -m "Build animated AWM first-person asset" || exit 0
+          git push
+      - name: Upload animated AWM
         uses: actions/upload-artifact@v4
         with:
           name: awm-first-person-animated
