@@ -84,8 +84,8 @@ let group=new THREE.Group();scene.add(group);
 const loader=new GLTFLoader();
 let loadToken=0;
 let recoil=0, reloadMotion=0, idleBob=0;
-const weaponHome=new THREE.Vector3(.10,-.18,0);
-const assetPaths:Partial<Record<WeaponId,string>>={awm:'/assets/weapons/awm_sniper_rifle.glb'};
+const weaponHome=new THREE.Vector3(0,-.22,0);
+const assetPaths:Record<WeaponId,string>={m416:'/assets/weapons/m416_first_person.glb',akm:'/assets/weapons/akm_first_person.glb',awm:'/assets/weapons/awm_first_person.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
  const part=(size:[number,number,number],pos:[number,number,number])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),metal);m.position.set(...pos);g.add(m)};
