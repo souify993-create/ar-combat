@@ -36,10 +36,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender and Python dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+      - name: Verify Blender GLB importer dependencies
+        run: blender --background --python-expr "import numpy; import bpy; print('Blender NumPy OK:', numpy.__version__)"
       - name: Build animated AWM GLB
         run: blender --background --python tools/blender/prepare_awm.py
       - name: Upload animated AWM
