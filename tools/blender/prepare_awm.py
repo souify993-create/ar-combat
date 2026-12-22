@@ -4,10 +4,9 @@ Run with Blender 4.x:
   blender --background --python tools/blender/prepare_awm.py
 
 This is a first animation pass for the existing AWM first-person GLB.
-It preserves the imported mesh/materials and creates named armature actions.
-It intentionally does NOT pretend to be a final hand-authored reload: the
-magazine/bolt are separate mesh nodes and need pivot/constraint validation
-in Blender before their movement can be exported convincingly.
+It preserves the imported mesh/materials, authors armature poses, and adds
+separate magazine and charging-handle actions. Their travel still needs
+runtime visual validation before the reload can be called final.
 """
 import bpy
 import os
