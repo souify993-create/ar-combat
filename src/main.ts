@@ -121,7 +121,7 @@ function playWeaponAction(name:string,loop=false){
 // Keep the authored first-person pivot. AWM assets include weapon-view metadata;
 // centering their full bounding box breaks the hand-to-grip alignment.
 const weaponHome=new THREE.Vector3(.52,-.62,0);
-const assetPaths:Record<WeaponId,string>={m416:'/assets/weapons/m416_first_person.glb',akm:'/assets/weapons/akm_first_person.glb',awm:'/assets/weapons/awm_first_person.glb'};
+const assetPaths:Record<WeaponId,string>={m416:'/assets/weapons/m416_first_person.glb',akm:'/assets/weapons/akm_first_person.glb',awm:'/assets/weapons/awm_first_person_animated.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
  const part=(size:[number,number,number],pos:[number,number,number])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),metal);m.position.set(...pos);g.add(m)};
