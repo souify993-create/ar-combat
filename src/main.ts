@@ -88,8 +88,11 @@ let group=new THREE.Group();scene.add(group);
 const loader=new GLTFLoader();
 let loadToken=0;
 let recoil=0, reloadMotion=0, idleBob=0;
-// First-person composition: the integrated arms enter from the lower-right, like a mobile FPS.
-const weaponHome=new THREE.Vector3(.78,-.78,0);
+let activeMixer:THREE.AnimationMixer|null=null;
+const animationClock=new THREE.Clock();
+// Keep the authored first-person pivot. AWM assets include weapon-view metadata;
+// centering their full bounding box breaks the hand-to-grip alignment.
+const weaponHome=new THREE.Vector3(.52,-.62,0);
 const assetPaths:Record<WeaponId,string>={m416:'/assets/weapons/m416_first_person.glb',akm:'/assets/weapons/akm_first_person.glb',awm:'/assets/weapons/awm_first_person.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
@@ -104,16 +107,32 @@ function buildWeapon(id:WeaponId){
  loader.load(path,(gltf)=>{
   if(token!==loadToken)return;
   const model=gltf.scene;
-  model.updateMatrixWorld(true);
-  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-  const maxDim=Math.max(size.x,size.y,size.z)||1;
-  const scale=4.5/maxDim;
-  model.scale.setScalar(scale);
-  model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
-  // Keep the authored first-person grip: arms and rifle are one integrated rig.
+  // Read the first-person authoring data embedded in the GLB (scale + hip pose).
+  // Unlike bounding-box recentering, this preserves the authored relationship
+  // between the rifle, both hands and the armature.
+  const fpNode=model.getObjectByName('FP_'+id);
+  const fpRaw=(fpNode?.userData?.fp ?? model.userData?.fp) as string|undefined;
+  let fpMeta:{K?:number;hip?:{pos?:number[];rot?:number[]}}|null=null;
+  if(fpRaw){try{fpMeta=JSON.parse(fpRaw)}catch{fpMeta=null}}
+  if(fpMeta?.K){
+    model.scale.setScalar(fpMeta.K);
+    const p=fpMeta.hip?.pos;
+    if(p?.length===3)model.position.set(p[0],p[1],p[2]);
+    const r=fpMeta.hip?.rot;
+    if(r?.length===3)model.rotation.set(THREE.MathUtils.degToRad(r[0]),THREE.MathUtils.degToRad(r[1]),THREE.MathUtils.degToRad(r[2]));
+  }else{
+    // Fallback only for GLBs without first-person authoring metadata.
+    model.updateMatrixWorld(true);
+    const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+    const scale=3.2/(Math.max(size.x,size.y,size.z)||1);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
+  }
   group.add(model);
   group.rotation.set(0,0,0); group.position.copy(weaponHome);
   model.traverse((node)=>{ if(node instanceof THREE.Mesh){ node.frustumCulled=false; } });
+  activeMixer=gltf.animations.length?new THREE.AnimationMixer(model):null;
+  if(activeMixer)gltf.animations.forEach(clip=>activeMixer!.clipAction(clip).play());
   say(weaponNames[id]+' FIRST-PERSON RIG LOADED');
  },undefined,(error)=>{
   if(token!==loadToken)return;
@@ -131,10 +150,12 @@ function animate(){
   const reloadDip=reloading?Math.sin(t*8)*.035:0;
   const sway=Math.sin(t*1.7)*.009;
   group.position.x=THREE.MathUtils.lerp(group.position.x,weaponHome.x+sway,.12);
-  group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil-reloadDip,.18);
+  group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil*.18-reloadDip,.18);
+  group.position.z=THREE.MathUtils.lerp(group.position.z,recoil*.28,.2);
   group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,recoil*.42+(reloading?-.08:0),.16);
   group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.sin(t*1.1)*.008,.08);
   group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,reloading?Math.sin(t*5)*.025:0,.12);
  }
+ if(activeMixer)activeMixer.update(Math.min(animationClock.getDelta(),.05));else animationClock.getDelta();
  renderer.render(scene,camera);requestAnimationFrame(animate)
 }animate();
