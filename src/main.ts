@@ -52,12 +52,12 @@ async function start(){
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   video.srcObject=stream;await video.play();document.querySelector('.game')!.classList.add('playing');
-  $('cam-state').textContent='LIVE';$('welcome').classList.add('hidden');fire.disabled=false;$('reload-btn').disabled=false;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();say('ARENA READY');setTimeout(spawnTarget,1200);
+  $('cam-state').textContent='LIVE';$('welcome').classList.add('hidden');fire.disabled=false;$<HTMLButtonElement>('reload-btn').disabled=false;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();say('ARENA READY');setTimeout(spawnTarget,1200);
  }catch(e){say(e instanceof Error&&e.name==='NotAllowedError'?'CAMERA PERMISSION DENIED':'CAMERA UNAVAILABLE · USE HTTPS')}
 }
 $('start-btn').addEventListener('click',()=>void start());
 fire.addEventListener('click',shoot);target.addEventListener('click',shoot);$('reload-btn').addEventListener('click',reload);
-$('exit-btn').addEventListener('click',()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;window.clearTimeout(reloadTimer);reloading=false;document.querySelector('.game')!.classList.remove('playing');video.srcObject=null;fire.disabled=true;$('reload-btn').disabled=true;$('cam-state').textContent='CAMERA OFF';$('welcome').classList.remove('hidden');target.classList.remove('visible');targetVisible=false;say('CAMERA STOPPED')});
+$('exit-btn').addEventListener('click',()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;window.clearTimeout(reloadTimer);reloading=false;document.querySelector('.game')!.classList.remove('playing');video.srcObject=null;fire.disabled=true;$<HTMLButtonElement>('reload-btn').disabled=true;$('cam-state').textContent='CAMERA OFF';$('welcome').classList.remove('hidden');target.classList.remove('visible');targetVisible=false;say('CAMERA STOPPED')});
 $('loadout-btn').addEventListener('click',()=>$('loadout').classList.toggle('hidden'));
 document.querySelectorAll<HTMLButtonElement>('[data-weapon]').forEach(b=>b.addEventListener('click',()=>{
  selected=b.dataset.weapon as WeaponId;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();$('weapon-label').textContent=weaponNames[selected];
