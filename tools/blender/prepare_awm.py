@@ -69,12 +69,10 @@ def make_action(arm, name, keys, end_frame):
     arm.animation_data.action = action
     for frame, pose in keys:
         key_pose(arm, frame, pose)
-    # Smooth interpolation for natural movement; preserve endpoints.
-    for fc in action.fcurves:
-        for key in fc.keyframe_points:
-            key.interpolation = "BEZIER"
-            key.handle_left_type = "AUTO_CLAMPED"
-            key.handle_right_type = "AUTO_CLAMPED"
+    # Blender 4.x exposed Action.fcurves directly. Blender 5.x uses
+    # layered Actions and no longer exposes that property. Keyframes are
+    # Bezier by default, so keep Blender's native interpolation here to
+    # remain compatible with both versions.
     action["fps"] = FPS
     action["clip_length_frames"] = end_frame
     return action
