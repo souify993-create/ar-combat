@@ -136,7 +136,14 @@ function playWeaponAction(name:string,loop=false){
 }
 // Keep the authored first-person pivot. AWM assets include weapon-view metadata;
 // centering their full bounding box breaks the hand-to-grip alignment.
-const weaponHome=new THREE.Vector3(.52,-.62,0);
+const weaponHomes:Record<WeaponId,THREE.Vector3>={
+ m416:new THREE.Vector3(.52,-.62,0),
+ akm:new THREE.Vector3(.52,-.62,0),
+ // The AWM is angled across the lower foreground so its side profile,
+ // optic and both supporting arms read clearly in portrait first-person view.
+ awm:new THREE.Vector3(.10,-.62,0)
+};
+const weaponHomeRotationY:Record<WeaponId,number>={m416:0,akm:0,awm:Math.PI/4};
 const assetPaths:Record<WeaponId,string>={m416:'/assets/weapons/m416_first_person.glb',akm:'/assets/weapons/akm_first_person.glb',awm:'/assets/weapons/awm_first_person_animated.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
@@ -170,12 +177,12 @@ function buildWeapon(id:WeaponId){
     // Fallback only for GLBs without first-person authoring metadata.
     model.updateMatrixWorld(true);
     const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-    const scale=3.2/(Math.max(size.x,size.y,size.z)||1);
+    const targetLength=id==='awm'?2.52:3.2;\n    const scale=targetLength/(Math.max(size.x,size.y,size.z)||1);
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
   }
   group.add(model);
-  group.rotation.set(0,0,0); group.position.copy(weaponHome);
+  group.rotation.set(0,weaponHomeRotationY[id],0); group.position.copy(weaponHomes[id]);
   model.traverse((node)=>{ if(node instanceof THREE.Mesh){ node.frustumCulled=false; } });
   activeMixer=gltf.animations.length?new THREE.AnimationMixer(model):null;
   weaponActions=new Map();
@@ -207,7 +214,7 @@ function animate(){
   group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil*.18-reloadDip,.18);
   group.position.z=THREE.MathUtils.lerp(group.position.z,recoil*.28,.2);
   group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,recoil*.42+(reloading?-.08:0),.16);
-  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.sin(t*1.1)*.008,.08);
+  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,weaponHomeRotationY[selected]+Math.sin(t*1.1)*.008,.08);
   group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,reloading?Math.sin(t*5)*.025:0,.12);
  }
  if(activeMixer)activeMixer.update(Math.min(animationClock.getDelta(),.05));else animationClock.getDelta();
