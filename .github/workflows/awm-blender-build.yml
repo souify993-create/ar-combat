@@ -1,0 +1,34 @@
+name: Build AWM Blender animations
+
+on:
+  push:
+    branches:
+      - fix/first-person-weapon-framing
+    paths:
+      - "tools/blender/**"
+      - "public/assets/weapons/awm_first_person.glb"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-awm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Build animated AWM GLB
+        run: blender --background --python tools/blender/prepare_awm.py
+      - name: Upload animated AWM
+        uses: actions/upload-artifact@v4
+        with:
+          name: awm-first-person-animated
+          path: public/assets/weapons/awm_first_person_animated.glb
+          if-no-files-found: error
+          retention-days: 14
