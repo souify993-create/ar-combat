@@ -33,6 +33,34 @@ def find_armature():
     # Prefer the first-person rig by name, otherwise the largest skeleton.
     return next((o for o in candidates if "FPRig" in o.name), candidates[0])
 
+def style_awm_materials():
+    """Restore readable military material tones where the source textures are absent."""
+    looks = {
+        "arms": ((0.075, 0.088, 0.078, 1.0), 0.04, 0.86),
+        "lambert3": ((0.145, 0.185, 0.145, 1.0), 0.28, 0.68),
+        "lambert2": ((0.032, 0.040, 0.045, 1.0), 0.76, 0.38),
+        "glass_lambert1": ((0.055, 0.13, 0.18, 1.0), 0.12, 0.16),
+    }
+    for material in bpy.data.materials:
+        look = looks.get(material.name)
+        if look is None:
+            continue
+        color, metallic, roughness = look
+        material.diffuse_color = color
+        material.use_nodes = True
+        shader = material.node_tree.nodes.get("Principled BSDF")
+        if shader is None:
+            continue
+        base = shader.inputs.get("Base Color")
+        if base is not None and not base.is_linked:
+            base.default_value = color
+        metal = shader.inputs.get("Metallic")
+        if metal is not None:
+            metal.default_value = metallic
+        rough = shader.inputs.get("Roughness")
+        if rough is not None:
+            rough.default_value = roughness
+
 def set_pose(arm, values):
     bpy.context.view_layer.objects.active = arm
     arm.select_set(True)
@@ -98,6 +126,7 @@ def main():
 
     clear_scene()
     bpy.ops.import_scene.gltf(filepath=SOURCE)
+    style_awm_materials()
     arm = find_armature()
     print("Using armature:", arm.name)
     print("Available bones:", ", ".join(b.name for b in arm.data.bones))
