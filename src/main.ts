@@ -105,7 +105,7 @@ function playWeaponAction(name:string,loop=false){
  action.fadeIn(.055).play();
  currentWeaponAction=action;
  if(!loop&&activeMixer){
-  const onFinished=(event:{action:THREE.AnimationAction})=>{
+  const onFinished=(event:any)=>{
    if(event.action!==action)return;
    activeMixer?.removeEventListener('finished',onFinished);
    if(currentWeaponAction===action){currentWeaponAction=null;playWeaponAction('AWM_Idle',true);}
@@ -123,7 +123,9 @@ function buildFallback(id:WeaponId){
  part([3.5,.24,.22],[0,0,0]);part([1.0,.32,.28],[-1.1,-.22,0]);part([.22,.7,.2],[.1,-.42,0]);part([2.2,.08,.08],[2.2,.03,0]);return g;
 }
 function buildWeapon(id:WeaponId){
- const token=++loadToken;scene.remove(group);group=new THREE.Group();scene.add(group);
+ const token=++loadToken;
+ activeMixer=null;weaponActions.clear();currentWeaponAction=null;
+ scene.remove(group);group=new THREE.Group();scene.add(group);
  const path=assetPaths[id];
  if(!path){group.add(buildFallback(id));say('3D MODEL NOT UPLOADED · USING PREVIEW');return}
  say('LOADING 3D WEAPON…');
