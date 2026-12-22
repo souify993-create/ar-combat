@@ -184,7 +184,31 @@ function buildWeapon(id:WeaponId){
   }
   group.add(model);
   group.rotation.set(0,weaponHomeRotationY[id],0); group.position.copy(weaponHomes[id]);
-  model.traverse((node)=>{ if(node instanceof THREE.Mesh){ node.frustumCulled=false; } });
+  if(id==='awm'){
+   // Restore a clean military palette when the source GLB has no external maps.
+   const palette:Record<string,{color:number;metalness:number;roughness:number}>={
+    arms:{color:0x66705b,metalness:.04,roughness:.86},
+    lambert3:{color:0x69785b,metalness:.28,roughness:.68},
+    lambert2:{color:0x242b30,metalness:.76,roughness:.38},
+    glass_lambert1:{color:0x1f4357,metalness:.12,roughness:.16}
+   };
+   model.traverse((node)=>{
+    if(!(node instanceof THREE.Mesh))return;
+    const materials=Array.isArray(node.material)?node.material:[node.material];
+    for(const material of materials){
+     const look=palette[material.name];
+     if(look&&material instanceof THREE.MeshStandardMaterial){
+      material.color.setHex(look.color);
+      material.metalness=look.metalness;
+      material.roughness=look.roughness;
+      material.needsUpdate=true;
+     }
+    }
+    node.frustumCulled=false;
+   });
+  }else{
+   model.traverse((node)=>{if(node instanceof THREE.Mesh)node.frustumCulled=false;});
+  }
   activeMixer=gltf.animations.length?new THREE.AnimationMixer(model):null;
   weaponActions=new Map();
   currentWeaponAction=null;
