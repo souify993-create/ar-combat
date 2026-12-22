@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   validate-app:
@@ -36,15 +36,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node for glTF preprocessing
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Install Blender and Python dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y blender python3-numpy
-      - name: Verify Blender GLB importer dependencies
+      - name: Remove meshopt compression for Blender import
+        run: npx --yes @gltf-transform/cli copy public/assets/weapons/awm_first_person.glb /tmp/awm_first_person_uncompressed.glb\n      - name: Verify Blender GLB importer dependencies
         run: blender --background --python-expr "import numpy; import bpy; print('Blender NumPy OK:', numpy.__version__)"
       - name: Build animated AWM GLB
         run: blender --background --python tools/blender/prepare_awm.py
-      - name: Upload animated AWM
+      - name: Commit generated AWM asset\n        run: |\n          git config user.name "github-actions[bot]"\n          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"\n          git add public/assets/weapons/awm_first_person_animated.glb\n          git commit -m "Build animated AWM first-person asset" || exit 0\n          git push\n      - name: Upload animated AWM
         uses: actions/upload-artifact@v4
         with:
           name: awm-first-person-animated
