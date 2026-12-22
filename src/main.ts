@@ -31,7 +31,7 @@ const stage=$<HTMLElement>('app'),video=$<HTMLVideoElement>('camera'),target=$<H
 const fire=$<HTMLButtonElement>('fire-btn'),message=$<HTMLElement>('message');
 function say(s:string){message.textContent=s}
 function updateAmmo(){ $('ammo-count').innerHTML=ammo+' <i>/ '+reserve+'</i>'; const rb=$<HTMLButtonElement>('reload-btn'); rb.disabled=!stream||reloading||reserve===0||ammo===ammoConfig[selected].mag; rb.textContent=reloading?'RELOADING…':'↻ RELOAD'; }
-function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true;reloadMotion=1; fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;reloadMotion=0;fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
+function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true;reloadMotion=1; playWeaponAction('AWM_Reload_Blockout'); fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;reloadMotion=0;playWeaponAction('AWM_Idle',true);fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
 function spawnTarget(){
  if(!stream||targetVisible)return;
  target.style.left=(19+Math.random()*62)+'%';target.style.top=(22+Math.random()*42)+'%';
@@ -42,7 +42,7 @@ function spawnTarget(){
 function shoot(){
  if(!stream||reloading)return;
  if(ammo<=0){say('MAGAZINE EMPTY · RELOAD');reload();return}
- ammo--; recoil=Math.min(recoil+.22,.48); updateAmmo();
+ ammo--; recoil=Math.min(recoil+.22,.48); playWeaponAction('AWM_Fire'); updateAmmo();
  if(ammo===0&&reserve>0)window.setTimeout(reload,350);
  fire.classList.remove('kick');void fire.offsetWidth;fire.classList.add('kick');
  if(targetVisible){
@@ -89,7 +89,30 @@ const loader=new GLTFLoader();
 let loadToken=0;
 let recoil=0, reloadMotion=0, idleBob=0;
 let activeMixer:THREE.AnimationMixer|null=null;
+let weaponActions=new Map<string,THREE.AnimationAction>();
+let currentWeaponAction:THREE.AnimationAction|null=null;
 const animationClock=new THREE.Clock();
+function playWeaponAction(name:string,loop=false){
+ const action=weaponActions.get(name);
+ if(!action)return;
+ if(currentWeaponAction&&currentWeaponAction!==action)currentWeaponAction.fadeOut(.055);
+ action.reset();
+ action.enabled=true;
+ action.setEffectiveTimeScale(1);
+ action.setEffectiveWeight(1);
+ if(loop){action.setLoop(THREE.LoopRepeat,Infinity);action.clampWhenFinished=false;}
+ else{action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;}
+ action.fadeIn(.055).play();
+ currentWeaponAction=action;
+ if(!loop&&activeMixer){
+  const onFinished=(event:{action:THREE.AnimationAction})=>{
+   if(event.action!==action)return;
+   activeMixer?.removeEventListener('finished',onFinished);
+   if(currentWeaponAction===action){currentWeaponAction=null;playWeaponAction('AWM_Idle',true);}
+  };
+  activeMixer.addEventListener('finished',onFinished);
+ }
+}
 // Keep the authored first-person pivot. AWM assets include weapon-view metadata;
 // centering their full bounding box breaks the hand-to-grip alignment.
 const weaponHome=new THREE.Vector3(.52,-.62,0);
@@ -132,11 +155,19 @@ function buildWeapon(id:WeaponId){
   group.rotation.set(0,0,0); group.position.copy(weaponHome);
   model.traverse((node)=>{ if(node instanceof THREE.Mesh){ node.frustumCulled=false; } });
   activeMixer=gltf.animations.length?new THREE.AnimationMixer(model):null;
-  if(activeMixer)gltf.animations.forEach(clip=>activeMixer!.clipAction(clip).play());
+  weaponActions=new Map();
+  currentWeaponAction=null;
+  if(activeMixer){
+   for(const clip of gltf.animations)weaponActions.set(clip.name,activeMixer.clipAction(clip));
+   // Do not play every exported clip at once: Idle is the base pose, while
+   // Fire and Reload are one-shots triggered by their corresponding controls.
+   if(id==='awm')playWeaponAction('AWM_Idle',true);
+  }
   say(weaponNames[id]+' FIRST-PERSON RIG LOADED');
  },undefined,(error)=>{
   if(token!==loadToken)return;
   console.error('Could not load weapon GLB',error);
+  activeMixer=null;weaponActions.clear();currentWeaponAction=null;
   group.add(buildFallback(id));say('MODEL LOAD FAILED · CHECK GLB FILE');
  });
 }
