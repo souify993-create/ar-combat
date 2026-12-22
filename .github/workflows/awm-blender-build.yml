@@ -44,8 +44,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender python3-numpy
+      - name: Remove unavailable external textures from AWM source
+        run: node tools/blender/strip-missing-gltf-textures.mjs public/assets/weapons/awm_first_person.glb /tmp/awm_first_person_prepared.glb
       - name: Remove meshopt compression for Blender import
-        run: npx --yes @gltf-transform/cli copy public/assets/weapons/awm_first_person.glb /tmp/awm_first_person_uncompressed.glb
+        run: npx --yes @gltf-transform/cli copy /tmp/awm_first_person_prepared.glb /tmp/awm_first_person_uncompressed.glb
       - name: Verify Blender GLB importer dependencies
         run: blender --background --python-expr "import numpy; import bpy; print('Blender NumPy OK:', numpy.__version__)"
       - name: Build animated AWM GLB
