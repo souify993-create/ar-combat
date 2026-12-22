@@ -73,8 +73,8 @@ window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()))
 
 // Load the uploaded AWM GLB as the real in-game weapon asset.
 const canvas=$<HTMLCanvasElement>('weapon-canvas');
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);
-camera.position.set(0,.45,6.4);camera.lookAt(0,0,0);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,100);
+camera.position.set(0,.15,6.0);camera.lookAt(0,-.18,0);
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -100,13 +100,13 @@ function buildWeapon(id:WeaponId){
   model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
   const maxDim=Math.max(size.x,size.y,size.z)||1;
-  const scale=3.8/maxDim;
+  const scale=4.5/maxDim;
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
   // Rotate the model onto a readable horizontal first-person display axis.
   if(size.y>size.x*1.35)model.rotation.z=-Math.PI/2;
   group.add(model);
-  group.rotation.set(-.12,-.28,-.08);
+  group.rotation.set(-.10,-.36,-.16); group.position.set(.10,-.18,0);
   say('AWM 3D ASSET LOADED');
  },undefined,(error)=>{
   if(token!==loadToken)return;
@@ -117,4 +117,4 @@ function buildWeapon(id:WeaponId){
 buildWeapon(selected);
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas.parentElement!);resize();
-function animate(){if(group.children.length)group.rotation.y=-.28+Math.sin(performance.now()*.0005)*.018;renderer.render(scene,camera);requestAnimationFrame(animate)}animate();
+function animate(){if(group.children.length)group.rotation.y=-.36+Math.sin(performance.now()*.0005)*.012;renderer.render(scene,camera);requestAnimationFrame(animate)}animate();
