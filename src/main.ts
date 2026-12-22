@@ -64,8 +64,8 @@ async function start(){
 $('start-btn').addEventListener('click',()=>void start());
 fire.addEventListener('click',shoot);target.addEventListener('click',shoot);$('reload-btn').addEventListener('click',reload);
 const aimButton=$<HTMLButtonElement>('aim-btn');
-aimButton.addEventListener('pointerdown',(event)=>{if(!stream||selected!=='awm'||reloading)return;event.preventDefault();aimHeld=true;aimButton.setPointerCapture(event.pointerId);playWeaponAction('AWM_Aim',true);});
-const releaseAim=()=>{if(!aimHeld)return;aimHeld=false;if(!reloading)playWeaponAction('AWM_Idle',true);};
+aimButton.addEventListener('pointerdown',(event)=>{if(!stream||selected!=='awm'||reloading)return;event.preventDefault();aimHeld=true;aimButton.setPointerCapture(event.pointerId);playWeaponAction('AWM_Aim');});
+const releaseAim=()=>{if(!aimHeld)return;aimHeld=false;if(!reloading)playWeaponAction('AWM_Aim_Release');};
 aimButton.addEventListener('pointerup',releaseAim);aimButton.addEventListener('pointercancel',releaseAim);aimButton.addEventListener('lostpointercapture',releaseAim);
 $('exit-btn').addEventListener('click',()=>{aimHeld=false;playWeaponAction('AWM_Idle',true);stream?.getTracks().forEach(t=>t.stop());stream=null;window.clearTimeout(reloadTimer);reloading=false;document.querySelector('.game')!.classList.remove('playing');video.srcObject=null;fire.disabled=true;$<HTMLButtonElement>('reload-btn').disabled=true;$('cam-state').textContent='CAMERA OFF';$('welcome').classList.remove('hidden');target.classList.remove('visible');targetVisible=false;say('CAMERA STOPPED')});
 $('loadout-btn').addEventListener('click',()=>$('loadout').classList.toggle('hidden'));
@@ -129,7 +129,7 @@ function playWeaponAction(name:string,loop=false){
   const onFinished=(event:any)=>{
    if(event.action!==action)return;
    activeMixer?.removeEventListener('finished',onFinished);
-   if(currentWeaponAction===action){currentWeaponAction=null;playWeaponAction(aimHeld?'AWM_Aim':'AWM_Idle',true);}
+   if(currentWeaponAction===action){currentWeaponAction=null;playWeaponAction(aimHeld?'AWM_Aim_Hold':'AWM_Idle',true);}
   };
   activeMixer.addEventListener('finished',onFinished);
  }
