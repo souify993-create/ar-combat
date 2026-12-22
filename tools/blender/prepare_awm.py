@@ -17,7 +17,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ASSET_DIR = os.path.join(ROOT, "public", "assets", "weapons")
 SOURCE = os.path.join(ASSET_DIR, "awm_first_person.glb")
 OUTPUT = os.path.join(ASSET_DIR, "awm_first_person_animated.glb")
-FPS = 30
+FPS = 30  # Keep all first-person clips on a 30 fps timeline
 
 def clear_scene():
     bpy.ops.object.select_all(action="SELECT")
