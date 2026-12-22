@@ -136,6 +136,16 @@ def main():
              ("Forearm_R", (0, 0, 0.006), (0.7, 0, 0))]),
         (9, []),
     ]
+    # AWM_Aim is a one-shot transition. A separate static loop keeps the
+    # aimed pose held without snapping back to neutral on every loop.
+    aimed_pose = [
+        ("UpArm_L", (0, 0, 0), (-1.0, 0, 0.4)),
+        ("Forearm_L", (0, 0, 0), (-1.4, 0, 0.2)),
+        ("UpArm_R", (0, 0, 0), (0.8, 0, -0.3)),
+        ("Forearm_R", (0, 0, 0), (1.1, 0, -0.2)),
+    ]
+    aim_hold = [(1, aimed_pose), (16, aimed_pose)]
+    aim_release = [(1, aimed_pose), (8, []), (16, [])]
     # A longer reload beat: support hand reaches the magazine, pulls it free,
     # seats the replacement, then returns to the foregrip.
     reload = [
@@ -162,6 +172,8 @@ def main():
     actions = [
         make_action(arm, "AWM_Idle", idle, 31),
         make_action(arm, "AWM_Aim", aim, 16),
+        make_action(arm, "AWM_Aim_Hold", aim_hold, 16),
+        make_action(arm, "AWM_Aim_Release", aim_release, 16),
         make_action(arm, "AWM_Fire", fire, 9),
         make_action(arm, "AWM_Reload_Blockout", reload, 63),
         # Animate the actual separate GLB parts in the same reload window.
