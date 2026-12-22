@@ -23,7 +23,8 @@ reload can be claimed.
 
 Push a change to this branch touching `tools/blender/` or the AWM source GLB.
 The GitHub Actions workflow `.github/workflows/awm-blender-build.yml` installs
-Blender on a hosted runner and exports:
+Blender and the system NumPy package required by Blender's glTF importer on a
+hosted runner, then exports:
 
 `public/assets/weapons/awm_first_person_animated.glb`
 
@@ -36,4 +37,6 @@ From the repository root with Blender 4.x installed:
 
 `blender --background --python tools/blender/prepare_awm.py`
 
-The script writes the animated GLB beside the original AWM asset.
+The script writes the animated GLB beside the original AWM asset. On Debian or
+Ubuntu, install Blender together with `python3-numpy` so the bundled glTF
+importer can load NumPy.
