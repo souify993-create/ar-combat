@@ -17,6 +17,7 @@ app.innerHTML=`
  <div class="weapon-tag"><span id="weapon-label">M416</span><button id="loadout-btn">CHANGE ▴</button></div>
  <div id="loadout" class="loadout hidden"><button data-weapon="m416" class="selected">M416</button><button data-weapon="akm">AKM</button><button data-weapon="awm">AWM</button></div>
  <div class="ammo"><small>AMMO</small><b id="ammo-count">30 <i>/ 120</i></b><button id="reload-btn" class="reload-btn" disabled>↻ RELOAD</button></div>
+ <button id="aim-btn" class="aim-btn hidden" disabled>AIM</button>
  <button id="fire-btn" class="fire" disabled aria-label="Fire at virtual target"><span>◎</span><small>FIRE</small></button>
  <div id="message" class="message">WAITING FOR CAMERA</div>
  <footer class="hud-bottom"><span>TRAINING SIMULATION</span><span id="score-foot">SCORE 0000</span></footer>
@@ -24,14 +25,14 @@ app.innerHTML=`
  <p class="safety">VIRTUAL TARGETS ONLY · KEEP PHONE POINTED AWAY FROM PEOPLE, ANIMALS AND TRAFFIC</p>
 </main>`;
 
-let stream:MediaStream|null=null, selected:WeaponId='m416', score=0,hits=0,ammo=30,reserve=120,reloading=false,reloadTimer=0,targetTimer=0,targetVisible=false;
+let stream:MediaStream|null=null, selected:WeaponId='m416', score=0,hits=0,ammo=30,reserve=120,reloading=false,aimHeld=false,reloadTimer=0,targetTimer=0,targetVisible=false;
 const ammoConfig:Record<WeaponId,{mag:number;reserve:number;reloadMs:number}>={m416:{mag:30,reserve:120,reloadMs:1450},akm:{mag:30,reserve:90,reloadMs:1650},awm:{mag:5,reserve:25,reloadMs:2100}};
 const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const stage=$<HTMLElement>('app'),video=$<HTMLVideoElement>('camera'),target=$<HTMLElement>('target');
 const fire=$<HTMLButtonElement>('fire-btn'),message=$<HTMLElement>('message');
 function say(s:string){message.textContent=s}
 function updateAmmo(){ $('ammo-count').innerHTML=ammo+' <i>/ '+reserve+'</i>'; const rb=$<HTMLButtonElement>('reload-btn'); rb.disabled=!stream||reloading||reserve===0||ammo===ammoConfig[selected].mag; rb.textContent=reloading?'RELOADING…':'↻ RELOAD'; }
-function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true;reloadMotion=1; playWeaponAction('AWM_Reload_Blockout'); fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;reloadMotion=0;playWeaponAction('AWM_Idle',true);fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
+function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true;aimHeld=false;reloadMotion=1; playWeaponAction('AWM_Reload_Blockout'); fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;reloadMotion=0;playWeaponAction('AWM_Idle',true);fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
 function spawnTarget(){
  if(!stream||targetVisible)return;
  target.style.left=(19+Math.random()*62)+'%';target.style.top=(22+Math.random()*42)+'%';
@@ -57,15 +58,19 @@ async function start(){
  try{
   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
   video.srcObject=stream;await video.play();document.querySelector('.game')!.classList.add('playing');
-  $('cam-state').textContent='LIVE';$('welcome').classList.add('hidden');fire.disabled=false;$<HTMLButtonElement>('reload-btn').disabled=false;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();say('ARENA READY');setTimeout(spawnTarget,1200);
+  $('cam-state').textContent='LIVE';$('welcome').classList.add('hidden');fire.disabled=false;$<HTMLButtonElement>('aim-btn').disabled=selected!=='awm';$<HTMLButtonElement>('reload-btn').disabled=false;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();say('ARENA READY');setTimeout(spawnTarget,1200);
  }catch(e){say(e instanceof Error&&e.name==='NotAllowedError'?'CAMERA PERMISSION DENIED':'CAMERA UNAVAILABLE · USE HTTPS')}
 }
 $('start-btn').addEventListener('click',()=>void start());
 fire.addEventListener('click',shoot);target.addEventListener('click',shoot);$('reload-btn').addEventListener('click',reload);
-$('exit-btn').addEventListener('click',()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;window.clearTimeout(reloadTimer);reloading=false;document.querySelector('.game')!.classList.remove('playing');video.srcObject=null;fire.disabled=true;$<HTMLButtonElement>('reload-btn').disabled=true;$('cam-state').textContent='CAMERA OFF';$('welcome').classList.remove('hidden');target.classList.remove('visible');targetVisible=false;say('CAMERA STOPPED')});
+const aimButton=$<HTMLButtonElement>('aim-btn');
+aimButton.addEventListener('pointerdown',(event)=>{if(!stream||selected!=='awm'||reloading)return;event.preventDefault();aimHeld=true;aimButton.setPointerCapture(event.pointerId);playWeaponAction('AWM_Aim',true);});
+const releaseAim=()=>{if(!aimHeld)return;aimHeld=false;if(!reloading)playWeaponAction('AWM_Idle',true);};
+aimButton.addEventListener('pointerup',releaseAim);aimButton.addEventListener('pointercancel',releaseAim);aimButton.addEventListener('lostpointercapture',releaseAim);
+$('exit-btn').addEventListener('click',()=>{aimHeld=false;playWeaponAction('AWM_Idle',true);stream?.getTracks().forEach(t=>t.stop());stream=null;window.clearTimeout(reloadTimer);reloading=false;document.querySelector('.game')!.classList.remove('playing');video.srcObject=null;fire.disabled=true;$<HTMLButtonElement>('reload-btn').disabled=true;$('cam-state').textContent='CAMERA OFF';$('welcome').classList.remove('hidden');target.classList.remove('visible');targetVisible=false;say('CAMERA STOPPED')});
 $('loadout-btn').addEventListener('click',()=>$('loadout').classList.toggle('hidden'));
 document.querySelectorAll<HTMLButtonElement>('[data-weapon]').forEach(b=>b.addEventListener('click',()=>{
- selected=b.dataset.weapon as WeaponId;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();$('weapon-label').textContent=weaponNames[selected];
+ selected=b.dataset.weapon as WeaponId;aimHeld=false;$('aim-btn').classList.toggle('hidden',selected!=='awm');$<HTMLButtonElement>('aim-btn').disabled=selected!=='awm'||!stream;ammo=ammoConfig[selected].mag;reserve=ammoConfig[selected].reserve;updateAmmo();$('weapon-label').textContent=weaponNames[selected];
  document.querySelectorAll('[data-weapon]').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');$('loadout').classList.add('hidden');buildWeapon(selected);
 }));
 $('recenter').addEventListener('click',()=>{if(stream){target.classList.remove('visible');targetVisible=false;setTimeout(spawnTarget,250)}});
@@ -108,7 +113,7 @@ function playWeaponAction(name:string,loop=false){
   const onFinished=(event:any)=>{
    if(event.action!==action)return;
    activeMixer?.removeEventListener('finished',onFinished);
-   if(currentWeaponAction===action){currentWeaponAction=null;playWeaponAction('AWM_Idle',true);}
+   if(currentWeaponAction===action){currentWeaponAction=null;playWeaponAction(aimHeld?'AWM_Aim':'AWM_Idle',true);}
   };
   activeMixer.addEventListener('finished',onFinished);
  }
