@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style.css';
 
 type WeaponId='m416'|'akm'|'awm';
@@ -23,11 +24,14 @@ app.innerHTML=`
  <p class="safety">VIRTUAL TARGETS ONLY · KEEP PHONE POINTED AWAY FROM PEOPLE, ANIMALS AND TRAFFIC</p>
 </main>`;
 
-let stream:MediaStream|null=null, selected:WeaponId='m416', score=0,hits=0,ammo=30,reserve=120,reloading=false,reloadTimer=0,targetTimer=0,targetVisible=false;\nconst ammoConfig:Record<WeaponId,{mag:number;reserve:number;reloadMs:number}>={m416:{mag:30,reserve:120,reloadMs:1450},akm:{mag:30,reserve:90,reloadMs:1650},awm:{mag:5,reserve:25,reloadMs:2100}};
+let stream:MediaStream|null=null, selected:WeaponId='m416', score=0,hits=0,ammo=30,reserve=120,reloading=false,reloadTimer=0,targetTimer=0,targetVisible=false;
+const ammoConfig:Record<WeaponId,{mag:number;reserve:number;reloadMs:number}>={m416:{mag:30,reserve:120,reloadMs:1450},akm:{mag:30,reserve:90,reloadMs:1650},awm:{mag:5,reserve:25,reloadMs:2100}};
 const $=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const stage=$<HTMLElement>('app'),video=$<HTMLVideoElement>('camera'),target=$<HTMLElement>('target');
 const fire=$<HTMLButtonElement>('fire-btn'),message=$<HTMLElement>('message');
 function say(s:string){message.textContent=s}
+function updateAmmo(){ $('ammo-count').innerHTML=ammo+' <i>/ '+reserve+'</i>'; const rb=$<HTMLButtonElement>('reload-btn'); rb.disabled=!stream||reloading||reserve===0||ammo===ammoConfig[selected].mag; rb.textContent=reloading?'RELOADING…':'↻ RELOAD'; }
+function reload(){ if(!stream||reloading||reserve<=0||ammo===ammoConfig[selected].mag)return; reloading=true; fire.disabled=true; updateAmmo(); $('reload-btn').classList.add('is-reloading'); say('RELOADING'); reloadTimer=window.setTimeout(()=>{const need=ammoConfig[selected].mag-ammo;const loaded=Math.min(need,reserve);ammo+=loaded;reserve-=loaded;reloading=false;fire.disabled=false;$('reload-btn').classList.remove('is-reloading');updateAmmo();say('RELOAD COMPLETE');},ammoConfig[selected].reloadMs); }
 function spawnTarget(){
  if(!stream||targetVisible)return;
  target.style.left=(19+Math.random()*62)+'%';target.style.top=(22+Math.random()*42)+'%';
@@ -38,7 +42,7 @@ function spawnTarget(){
 function shoot(){
  if(!stream)return;
  if(ammo<=0){say('RELOAD REQUIRED');return}
- ammo--; $('ammo-count').innerHTML=ammo+' <i>/ 120</i>';
+ ammo--; updateAmmo();
  fire.classList.remove('kick');void fire.offsetWidth;fire.classList.add('kick');
  if(targetVisible){
   clearTimeout(targetTimer);target.classList.remove('visible');targetVisible=false;
@@ -66,30 +70,50 @@ document.querySelectorAll<HTMLButtonElement>('[data-weapon]').forEach(b=>b.addEv
 $('recenter').addEventListener('click',()=>{if(stream){target.classList.remove('visible');targetVisible=false;setTimeout(spawnTarget,250)}});
 window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()));
 
-// Three.js preview. This is an interim procedural placeholder; production GLB assets
-// are a separate art-integration milestone and must replace this geometry.
+// Load the uploaded AWM GLB as the real in-game weapon asset.
 const canvas=$<HTMLCanvasElement>('weapon-canvas');
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,1,.1,100);
-camera.position.set(0,1,7.2);camera.lookAt(0,0,0);
-const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-scene.add(new THREE.HemisphereLight(0xe4efff,0x29251f,2));const light=new THREE.DirectionalLight(0xffffff,2.4);light.position.set(-3,5,5);scene.add(light);
+camera.position.set(0,.45,6.4);camera.lookAt(0,0,0);
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+scene.add(new THREE.HemisphereLight(0xe4efff,0x29251f,2.1));
+const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(-3,5,5);scene.add(light);
 let group=new THREE.Group();scene.add(group);
-const material=(c:string,m=.5,r=.4)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
-function mesh(g:THREE.Group,s:[number,number,number],p:[number,number,number],m:THREE.Material){const o=new THREE.Mesh(new THREE.BoxGeometry(...s),m);o.position.set(...p);g.add(o);return o}
+const loader=new GLTFLoader();
+let loadToken=0;
+const assetPaths:Partial<Record<WeaponId,string>>={awm:'/assets/weapons/awm_sniper_rifle.glb'};
+function buildFallback(id:WeaponId){
+ const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
+ const part=(size:[number,number,number],pos:[number,number,number])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(...size),metal);m.position.set(...pos);g.add(m)};
+ part([3.5,.24,.22],[0,0,0]);part([1.0,.32,.28],[-1.1,-.22,0]);part([.22,.7,.2],[.1,-.42,0]);part([2.2,.08,.08],[2.2,.03,0]);return g;
+}
 function buildWeapon(id:WeaponId){
- scene.remove(group);group=new THREE.Group();scene.add(group);
- const steel=material(id==='awm'?'#596b5c':'#4b5157',.85,.3),black=material('#171b1f',.55,.38),wood=material('#754a2d',.12,.6);
- const sniper=id==='awm',ak=id==='akm',len=sniper?4.6:3.9;
- mesh(group,[len,.28,.32],[0,0,0],steel);mesh(group,[.8,.34,.38],[-len*.4,0,0],ak?wood:black);
- mesh(group,[.5,.22,.28],[.25,-.23,0],black);mesh(group,[.22,.53,.22],[.1,-.36,0],black);
- mesh(group,[sniper?2.1:1.45,.09,.09],[len*.5+.5,.04,0],black);
- mesh(group,[.32,.55,.24],[.05,-.49,0],ak?wood:black);
- for(let i=0;i<8;i++)mesh(group,[.06,.06,.36],[-.9+i*.24,.18,0],black);
- if(sniper){mesh(group,[.65,.18,.18],[.1,.42,0],black);mesh(group,[.15,.4,.15],[.1,.62,0],black)}
- else {mesh(group,[.32,.22,.25],[.1,.38,0],black);mesh(group,[.2,.08,.18],[.1,.53,0],steel)}
- group.rotation.set(-.12,-.22,-.1);group.scale.set(sniper?.9:1,sniper?.9:1,1);
+ const token=++loadToken;scene.remove(group);group=new THREE.Group();scene.add(group);
+ const path=assetPaths[id];
+ if(!path){group.add(buildFallback(id));say('3D MODEL NOT UPLOADED · USING PREVIEW');return}
+ say('LOADING 3D WEAPON…');
+ loader.load(path,(gltf)=>{
+  if(token!==loadToken)return;
+  const model=gltf.scene;
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
+  const maxDim=Math.max(size.x,size.y,size.z)||1;
+  const scale=3.8/maxDim;
+  model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
+  // Rotate the model onto a readable horizontal first-person display axis.
+  if(size.y>size.x*1.35)model.rotation.z=-Math.PI/2;
+  group.add(model);
+  group.rotation.set(-.12,-.28,-.08);
+  say('AWM 3D ASSET LOADED');
+ },undefined,(error)=>{
+  if(token!==loadToken)return;
+  console.error('Could not load weapon GLB',error);
+  group.add(buildFallback(id));say('MODEL LOAD FAILED · CHECK GLB FILE');
+ });
 }
 buildWeapon(selected);
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
 new ResizeObserver(resize).observe(canvas.parentElement!);resize();
-function animate(){group.rotation.y=-.22+Math.sin(performance.now()*.0005)*.025;renderer.render(scene,camera);requestAnimationFrame(animate)}animate();
+function animate(){if(group.children.length)group.rotation.y=-.28+Math.sin(performance.now()*.0005)*.018;renderer.render(scene,camera);requestAnimationFrame(animate)}animate();
