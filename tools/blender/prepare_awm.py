@@ -55,11 +55,12 @@ def key_pose(arm, frame, values):
     set_pose(arm, values)
     bpy.context.view_layer.objects.active = arm
     bpy.ops.object.mode_set(mode="POSE")
-    for name, _, _ in values:
-        bone = arm.pose.bones.get(name)
-        if bone:
-            bone.keyframe_insert(data_path="location", frame=frame, group=name)
-            bone.keyframe_insert(data_path="rotation_euler", frame=frame, group=name)
+    # Key every bone at every authored pose. This records explicit neutral
+    # keys too, so a bone animated earlier in a clip returns to rest instead
+    # of holding its previous pose at the final frame.
+    for bone in arm.pose.bones:
+        bone.keyframe_insert(data_path="location", frame=frame, group=bone.name)
+        bone.keyframe_insert(data_path="rotation_euler", frame=frame, group=bone.name)
     bpy.ops.object.mode_set(mode="OBJECT")
 
 def make_action(arm, name, keys, end_frame):
