@@ -34,7 +34,7 @@ def find_armature():
     return next((o for o in candidates if "FPRig" in o.name), candidates[0])
 
 def style_awm_materials():
-    """Restore readable military material tones where the source textures are absent."""
+    """Restore readable military material tones when external source maps are unavailable."""
     looks = {
         "arms": ((0.075, 0.088, 0.078, 1.0), 0.04, 0.86),
         "lambert3": ((0.145, 0.185, 0.145, 1.0), 0.28, 0.68),
