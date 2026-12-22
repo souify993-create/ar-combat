@@ -86,7 +86,7 @@ def make_object_action(obj, name, keyed_locations, end_frame):
     obj.animation_data.action = action
     rest = obj.location.copy()
     for frame, offset in keyed_locations:
-        obj.location = rest + offset
+        obj.location = (rest.x + offset[0], rest.y + offset[1], rest.z + offset[2])
         obj.keyframe_insert(data_path="location", frame=frame, group=obj.name)
     obj.location = rest
     action["fps"] = FPS
