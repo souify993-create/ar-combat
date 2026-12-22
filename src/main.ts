@@ -73,18 +73,23 @@ window.addEventListener('pagehide',()=>stream?.getTracks().forEach(t=>t.stop()))
 
 // Load the uploaded AWM GLB as the real in-game weapon asset.
 const canvas=$<HTMLCanvasElement>('weapon-canvas');
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,100);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,.1,100);
 camera.position.set(0,.15,6.0);camera.lookAt(0,-.18,0);
 const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-scene.add(new THREE.HemisphereLight(0xe4efff,0x29251f,2.1));
-const light=new THREE.DirectionalLight(0xffffff,2.5);light.position.set(-3,5,5);scene.add(light);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+scene.add(new THREE.HemisphereLight(0xeaf2ff,0x51463a,2.4));
+scene.add(new THREE.AmbientLight(0xffffff,0.65));
+const light=new THREE.DirectionalLight(0xffffff,3.0);light.position.set(-3,5,5);scene.add(light);
+const fillLight=new THREE.DirectionalLight(0xb8d4ff,1.15);fillLight.position.set(4,1,3);scene.add(fillLight);
 let group=new THREE.Group();scene.add(group);
 const loader=new GLTFLoader();
 let loadToken=0;
 let recoil=0, reloadMotion=0, idleBob=0;
-const weaponHome=new THREE.Vector3(0,-.22,0);
+// First-person composition: the integrated arms enter from the lower-right, like a mobile FPS.
+const weaponHome=new THREE.Vector3(.78,-.78,0);
 const assetPaths:Record<WeaponId,string>={m416:'/assets/weapons/m416_first_person.glb',akm:'/assets/weapons/akm_first_person.glb',awm:'/assets/weapons/awm_first_person.glb'};
 function buildFallback(id:WeaponId){
  const g=new THREE.Group(),metal=new THREE.MeshStandardMaterial({color:id==='awm'?'#586858':'#424950',metalness:.7,roughness:.36});
@@ -108,6 +113,7 @@ function buildWeapon(id:WeaponId){
   // Keep the authored first-person grip: arms and rifle are one integrated rig.
   group.add(model);
   group.rotation.set(0,0,0); group.position.copy(weaponHome);
+  model.traverse((node)=>{ if(node instanceof THREE.Mesh){ node.frustumCulled=false; } });
   say(weaponNames[id]+' FIRST-PERSON RIG LOADED');
  },undefined,(error)=>{
   if(token!==loadToken)return;
