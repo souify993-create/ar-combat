@@ -105,11 +105,10 @@ function buildWeapon(id:WeaponId){
   const scale=4.5/maxDim;
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
-  // Rotate the model onto a readable horizontal first-person display axis.
-  if(size.y>size.x*1.35)model.rotation.z=-Math.PI/2;
+  // Keep the authored first-person grip: arms and rifle are one integrated rig.
   group.add(model);
-  group.rotation.set(-.10,-.36,-.16); group.position.set(.10,-.18,0);
-  say('AWM 3D ASSET LOADED');
+  group.rotation.set(0,0,0); group.position.copy(weaponHome);
+  say(weaponNames[id]+' FIRST-PERSON RIG LOADED');
  },undefined,(error)=>{
   if(token!==loadToken)return;
   console.error('Could not load weapon GLB',error);
@@ -127,9 +126,9 @@ function animate(){
   const sway=Math.sin(t*1.7)*.009;
   group.position.x=THREE.MathUtils.lerp(group.position.x,weaponHome.x+sway,.12);
   group.position.y=THREE.MathUtils.lerp(group.position.y,weaponHome.y-recoil-reloadDip,.18);
-  group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,-.10+recoil*.42+(reloading?-.12:0),.16);
-  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,-.36+Math.sin(t*1.1)*.012,.08);
-  group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,-.16+(reloading?Math.sin(t*5)*.045:0),.12);
+  group.rotation.x=THREE.MathUtils.lerp(group.rotation.x,recoil*.42+(reloading?-.08:0),.16);
+  group.rotation.y=THREE.MathUtils.lerp(group.rotation.y,Math.sin(t*1.1)*.008,.08);
+  group.rotation.z=THREE.MathUtils.lerp(group.rotation.z,reloading?Math.sin(t*5)*.025:0,.12);
  }
  renderer.render(scene,camera);requestAnimationFrame(animate)
 }animate();
