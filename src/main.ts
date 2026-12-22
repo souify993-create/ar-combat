@@ -177,7 +177,8 @@ function buildWeapon(id:WeaponId){
     // Fallback only for GLBs without first-person authoring metadata.
     model.updateMatrixWorld(true);
     const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3()),center=bounds.getCenter(new THREE.Vector3());
-    const targetLength=id==='awm'?2.52:3.2;\n    const scale=targetLength/(Math.max(size.x,size.y,size.z)||1);
+    const targetLength=id==='awm'?2.52:3.2;
+    const scale=targetLength/(Math.max(size.x,size.y,size.z)||1);
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-center.y*scale,-center.z*scale);
   }
