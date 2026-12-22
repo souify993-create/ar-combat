@@ -11,6 +11,9 @@ materials and first-person armature, and authors four named animation actions:
 - `AWM_Fire`
 - `AWM_Reload_Blockout`
 
+The in-game controls now select Idle as the base loop, play Fire and Reload as
+one-shot actions, and expose a hold-to-aim button for the AWM's Aim loop.
+
 The reload clip is explicitly a pose blockout. The magazine and charging handle
 are separate nodes in the source asset, but their pivots and hand contacts still
 need visual inspection and adjustment in Blender before a convincing mechanical
