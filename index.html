@@ -22,7 +22,7 @@
   <div class="card"><div class="eyebrow" style="color:var(--coral)">One pass, many places</div><h2 class="section-title">Collect points wherever you go.</h2><p class="muted">Show your personal QR card at a participating partner. Their staff scans it and adds your points.</p></div>
   <div class="card"><div class="row"><div><h2 class="section-title">Rewards that matter</h2><p class="muted">Use points for partner offers.</p></div><span style="font-size:28px">🎁</span></div><div class="row" style="margin-top:15px"><span class="pill">Coffee</span><span class="pill">Cinema</span><span class="pill">Gaming</span><span class="pill">Hotels</span></div></div>
   <div class="notice">WAFAPASS preview. Partner offers and $WAFA token features will be activated when officially available.</div>
-  <div class="row" style="margin-top:14px"><button class="btn light" onclick="partnerPreview()">Partner preview</button><button class="btn light" onclick="adminPreview()">Admin preview</button></div>
+  <div class="row" style="margin-top:14px"><button class="btn light" onclick="partnerPreview()">Partner login</button><button class="btn light" onclick="adminPreview()">Admin preview</button></div>
   <p class="foot">WAFAPASS • Made for Morocco</p>
  </div>
 </section>
@@ -39,6 +39,9 @@
  </div>
 </section>
 
+<section id="partner-login" class="screen">
+ <div class="content" style="padding-top:34px"><div class="brand" style="color:var(--ink)"><span class="brand-mark" style="background:var(--grad);color:white">W</span> WAFAPASS</div><div class="card" style="margin-top:24px"><h2 class="section-title">Partner sign in</h2><p class="muted">Use the business email and initial password provided by WAFAPASS.</p><div class="field"><label>Business email</label><input id="partnerLoginEmail" type="email" placeholder="owner@business.com"></div><div class="field"><label>Initial password</label><input id="partnerLoginPassword" type="password" placeholder="Partner password"></div><button class="btn" onclick="loginPartner()">Sign in</button><button class="btn light" style="margin-top:9px" onclick="go('home')">Back</button></div><div class="notice">Partner sign-in is a local preview only. Secure accounts and one-device enforcement are not active yet.</div></div>
+</section>
 <section id="customer" class="screen">
  <header class="top"><div class="brand"><span class="brand-mark">W</span> WAFAPASS</div><span class="pill" id="memberName">Member</span></header>
  <div id="customer-pass" class="content">
@@ -67,7 +70,9 @@
  <div class="content"><div class="card"><h2 class="section-title">Register a partner</h2><p class="muted">Add the single business email provided by the owner.</p>
   <div class="field"><label>Business name</label><input id="newPartnerName" placeholder="Café / Restaurant / Shop"></div>
   <div class="field"><label>Owner email</label><input id="newPartnerEmail" type="email" placeholder="owner@business.com"></div>
-  <button class="btn" onclick="addPartner()">Create partner record</button>
+  <div class="field"><label>Stamp rule</label><select id="newPartnerMode"><option value="visit">Points per visit</option><option value="purchase">Points per purchase</option></select></div>
+  <div class="field"><label>Points per stamp</label><select id="newPartnerPoints"><option>100</option><option>200</option><option>300</option><option>400</option><option>500</option><option>600</option><option>700</option><option>800</option><option>900</option><option>1000</option></select></div>
+  <button class="btn" onclick="addPartner()">Create partner account</button><div id="createdPartnerCredentials" class="notice hide" style="margin-top:12px"></div>
  </div><div class="card"><h2 class="section-title">Registered partners</h2><div id="partnerList" class="muted">No partners added yet.</div></div><button class="btn light" onclick="go('home')">Close admin preview</button><p class="foot">Admin preview only. Do not use real passwords or customer data.</p></div>
 </section>
 
@@ -77,7 +82,7 @@
 const DB='wafapass_preview_v1';
 const getDB=()=>JSON.parse(localStorage.getItem(DB)||'{"customers":[],"partners":[],"stamps":[]}');
 const setDB=d=>localStorage.setItem(DB,JSON.stringify(d));
-let currentCustomer=null,selectedCustomer=null,scanStream=null,scanLoop=null;
+let currentCustomer=null,selectedCustomer=null,partnerSession=null,scanStream=null,scanLoop=null;
 const rewards=[{name:'Free coffee',points:300,icon:'☕',desc:'Redeem at participating cafés.'},{name:'Cinema discount',points:500,icon:'🎬',desc:'Discount on a participating cinema ticket.'},{name:'Gaming voucher',points:700,icon:'🎮',desc:'Gaming voucher from an available partner.'},{name:'Hotel perk',points:1000,icon:'🏨',desc:'Special offer at a participating hotel.'}];
 function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('customerNav').classList.toggle('show',id==='customer');if(id==='admin')renderPartners();if(id==='partner')renderHistory()}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
@@ -87,14 +92,15 @@ function renderCustomer(){const c=currentCustomer;document.getElementById('membe
 function customerTab(id,btn){['customer-pass','customer-rewards','customer-wallet','customer-profile'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('#customerNav button').forEach(b=>b.classList.toggle('active',b===btn))}
 function signOut(){currentCustomer=null;go('home')}
 function redeem(points){if(!currentCustomer||currentCustomer.points<points)return toast('Not enough points');const db=getDB();const c=db.customers.find(x=>x.id===currentCustomer.id);if(!c)return toast('Customer not found');c.points-=points;currentCustomer=c;setDB(db);renderCustomer();toast('Reward redeemed in preview')}
-function partnerPreview(){go('partner')}
-function findCustomer(){const code=document.getElementById('customerCode').value.trim().toUpperCase();const db=getDB();selectedCustomer=db.customers.find(c=>c.id===code)||null;if(!selectedCustomer)return toast('Customer not found on this device');showFound()}
-function showFound(){document.getElementById('customerFound').classList.remove('hide');document.getElementById('foundInfo').textContent=selectedCustomer.name+' • '+selectedCustomer.city+' • '+selectedCustomer.points+' points';document.getElementById('stampOptions').innerHTML=[100,200,300,400,500,600,700,800,900,1000].map(n=>'<button onclick="award('+n+')">+'+n+'</button>').join('')}
-function award(points){if(!selectedCustomer)return;const db=getDB(),c=db.customers.find(x=>x.id===selectedCustomer.id);if(!c)return toast('Customer not found');c.points+=points;c.stamps+=1;db.stamps.unshift({customer:c.name,code:c.id,points,partner:'Demo partner',at:new Date().toISOString()});setDB(db);selectedCustomer=c;if(currentCustomer&&currentCustomer.id===c.id){currentCustomer=c}showFound();renderHistory();toast('Added '+points+' points');}
+function partnerPreview(){go('partner-login')}
+function loginPartner(){const email=document.getElementById('partnerLoginEmail').value.trim().toLowerCase(),password=document.getElementById('partnerLoginPassword').value;const p=getDB().partners.find(x=>x.email===email&&x.previewPassword===password);if(!p)return toast('Email or password is incorrect');partnerSession=p;document.getElementById('partnerTitle').textContent=p.name;document.getElementById('partnerSettingsText').textContent=(p.stampMode==='visit'?'Visit':'Purchase')+' stamp • '+p.stampPoints+' points per stamp. Scan a customer QR or enter their code.';go('partner')}
+function findCustomer(){if(!partnerSession)return toast('Please sign in as a partner');const code=document.getElementById('customerCode').value.trim().toUpperCase();const db=getDB();selectedCustomer=db.customers.find(c=>c.id===code)||null;if(!selectedCustomer)return toast('Customer not found on this device');showFound()}
+function showFound(){document.getElementById('customerFound').classList.remove('hide');document.getElementById('foundInfo').textContent=selectedCustomer.name+' • '+selectedCustomer.city+' • '+selectedCustomer.points+' points';document.getElementById('stampOptions').innerHTML='<button onclick="award()">+'+Number(partnerSession.stampPoints)+' points</button>'}
+function award(){if(!selectedCustomer||!partnerSession)return;const points=Number(partnerSession.stampPoints);const db=getDB(),c=db.customers.find(x=>x.id===selectedCustomer.id);if(!c)return toast('Customer not found');c.points+=points;c.stamps+=1;db.stamps.unshift({customer:c.name,code:c.id,points,partner:partnerSession.name,stampMode:partnerSession.stampMode,at:new Date().toISOString()});setDB(db);selectedCustomer=c;if(currentCustomer&&currentCustomer.id===c.id){currentCustomer=c}showFound();renderHistory();toast('Added '+points+' points');}
 async function startScan(){if(!('BarcodeDetector'in window))return toast('QR scanning is not supported in this browser. Enter the code instead.');try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.getElementById('camera');v.srcObject=scanStream;v.classList.remove('hide');await v.play();document.getElementById('scanBtn').textContent='Scanning…';const detector=new BarcodeDetector({formats:['qr_code']});const canvas=document.getElementById('scanCanvas'),ctx=canvas.getContext('2d');scanLoop=setInterval(async()=>{if(v.readyState<2)return;canvas.width=v.videoWidth;canvas.height=v.videoHeight;ctx.drawImage(v,0,0);const codes=await detector.detect(canvas);if(codes.length){document.getElementById('customerCode').value=codes[0].rawValue;stopScan();findCustomer()}},500)}catch(e){toast('Camera access unavailable. Enter the code instead.');stopScan()}}
 function stopScan(){if(scanLoop)clearInterval(scanLoop);scanLoop=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;document.getElementById('camera').classList.add('hide');document.getElementById('scanBtn').textContent='Scan customer QR'}
 function renderHistory(){const db=getDB(),items=db.stamps.slice(0,8);document.getElementById('partnerHistory').innerHTML=items.length?items.map(s=>'<div class="list-item"><strong>+'+s.points+' points</strong> · '+s.customer+'<br><span class="muted">'+new Date(s.at).toLocaleString()+'</span></div>').join(''):'No stamps yet.'}
-function partnerSignOut(){stopScan();selectedCustomer=null;document.getElementById('customerFound').classList.add('hide');go('home')}
+function partnerSignOut(){stopScan();selectedCustomer=null;partnerSession=null;document.getElementById('customerFound').classList.add('hide');document.getElementById('partnerLoginPassword').value='';go('home')}
 function adminPreview(){go('admin')}
 function addPartner(){const name=document.getElementById('newPartnerName').value.trim(),email=document.getElementById('newPartnerEmail').value.trim().toLowerCase();if(!name||!email.includes('@'))return toast('Enter business name and owner email');const db=getDB();if(db.partners.some(p=>p.email===email))return toast('This email is already registered');db.partners.push({name,email,createdAt:new Date().toISOString()});setDB(db);document.getElementById('newPartnerName').value='';document.getElementById('newPartnerEmail').value='';renderPartners();toast('Partner record added')}
 function renderPartners(){const ps=getDB().partners;document.getElementById('partnerList').innerHTML=ps.length?ps.map(p=>'<div class="list-item"><strong>'+p.name+'</strong><br>'+p.email+'</div>').join(''):'No partners added yet.'}
