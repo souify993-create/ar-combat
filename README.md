@@ -27,7 +27,7 @@ The deployed Edge Function is `admin-create-partner` with JWT verification enabl
 ## Remaining launch setup
 - Create the first WAFAPASS administrator account and promote its trusted `app_metadata.role` to `admin`.
 - Test customer registration/email confirmation, partner enrollment, first-device lock, QR scanning and points-award flow with test accounts.
-- Configure final hosting/domain and production auth email settings.
+- Configure production auth email settings.
 - Partner reward redemption is not yet enabled; current reward cards are informational placeholders.
 
 ## Security notes
@@ -37,3 +37,6 @@ $WAFA is not implemented as a tradable token, wallet, exchange or investment pro
 
 ## Run locally
 Serve this folder over HTTPS or localhost. The browser module uses the public Supabase publishable key; no service-role key is present in the client.
+
+## Hosting
+Cloudflare Pages serves the static app directly from the repository root; no build command is required.
