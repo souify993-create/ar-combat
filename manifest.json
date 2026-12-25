@@ -4,7 +4,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#FFF7F5",
-  "theme_color": "#E85D4A",
+  "background_color": "#FFF8F7",
+  "theme_color": "#D85B58",
   "description": "One digital loyalty pass for everyday rewards across Morocco."
 }
