@@ -1,30 +1,39 @@
 # WAFAPASS
 
-WAFAPASS is a Morocco-first, mobile-first loyalty PWA prototype.
+WAFAPASS is a Morocco-first, mobile-first loyalty PWA.
 
-## Current customer and partner preview
-- Customer registration and personal QR loyalty pass
-- Customer points balance, sample rewards and profile
-- Partner sign-in preview and QR/manual customer lookup
-- Partner stamp mode: per visit or per purchase
-- Configurable partner stamp value from 100 to 1,000 points
-- Admin preview for partner registration
-- Installable PWA shell
+## Live backend connected
+The PWA is now wired to the dedicated Supabase project in the CH7AL organization.
 
-## Backend source prepared
-An isolated Supabase backend foundation is now included under `supabase/`:
-- Relational profiles, partners, device registrations and point transactions
-- Row Level Security policies
-- Server-side partner-device activation and points-award functions
-- Admin-only partner account provisioning Edge Function
-- Setup and read-only verification instructions
+- Customer email/password registration and sign-in
+- Personal customer QR generated from a unique database UUID
+- Live points balance and transaction-backed stamp count
+- Partner email/password sign-in
+- One registered device per partner account
+- QR lookup restricted to the authenticated partner's registered device
+- Server-side points awarding using the partner's configured stamp value
+- Partner activity history
+- Admin-only partner enrollment Edge Function; temporary password is shown once
 
-**The backend has not yet been deployed or connected.** The connected Supabase account currently has only the Cairo Verre project, which must not be reused. A separate WAFAPASS Supabase project is required before applying `supabase/schema.sql` or deploying Edge Functions. See [supabase/README.md](supabase/README.md).
+## Supabase source
+The `supabase/` directory contains the SQL schema, Edge Function source, project configuration and verification instructions. The database currently contains four application tables with RLS enabled:
+- `profiles`
+- `partners`
+- `partner_devices`
+- `point_transactions`
 
-## Preview limitations
-The current PWA still stores demo data in browser `localStorage`. It does not sync across devices and is not secure authentication. Do not enter real customer or business data until the backend integration and tests are complete.
+The deployed Edge Function is `admin-create-partner` with JWT verification enabled.
 
-The one-device-per-partner lock and server-side points ledger are designed in the backend source but are not active until deployment. $WAFA remains separate from loyalty points and is not implemented as a token, wallet, exchange, or investment product.
+## Remaining launch setup
+- Create the first WAFAPASS administrator account and promote its trusted `app_metadata.role` to `admin`.
+- Test customer registration/email confirmation, partner enrollment, first-device lock, QR scanning and points-award flow with test accounts.
+- Configure final hosting/domain and production auth email settings.
+- Partner reward redemption is not yet enabled; current reward cards are informational placeholders.
+
+## Security notes
+The three authenticated WAFAPASS RPCs use narrowly scoped `SECURITY DEFINER` functions because they must perform controlled operations across RLS-protected rows. Each verifies the signed-in user and, for partner operations, the registered device token. Anonymous execution is revoked. Supabase's security advisor flags these intentional authenticated RPCs for review; do not remove their checks or grant them to `anon`.
+
+$WAFA is not implemented as a tradable token, wallet, exchange or investment product. Loyalty points remain separate.
 
 ## Run locally
-Serve this folder over HTTPS or localhost so camera and PWA features can work.
+Serve this folder over HTTPS or localhost. The browser module uses the public Supabase publishable key; no service-role key is present in the client.
