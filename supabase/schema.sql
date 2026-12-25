@@ -108,6 +108,11 @@ create policy "Partner reads own business record"
   on public.partners for select to authenticated
   using (owner_user_id = (select auth.uid()));
 
+drop policy if exists "Admins read all WAFAPASS partners" on public.partners;
+create policy "Admins read all WAFAPASS partners"
+  on public.partners for select to authenticated
+  using ((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
+
 drop policy if exists "Users read related point transactions" on public.point_transactions;
 create policy "Users read related point transactions"
   on public.point_transactions for select to authenticated
