@@ -1,0 +1,89 @@
+name: WAFAPASS CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "app.js"
+      - "manifest.json"
+      - "sw.js"
+      - "supabase/**"
+      - ".github/workflows/wafapass-ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "app.js"
+      - "manifest.json"
+      - "sw.js"
+      - "supabase/**"
+      - ".github/workflows/wafapass-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wafapass-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate WAFAPASS PWA and backend source
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check application JavaScript syntax
+        run: node --check app.js
+
+      - name: Validate PWA manifest
+        run: node -e "const m=require('./manifest.json'); if(!m.name || !m.start_url || !m.display) process.exit(1); console.log('Manifest OK')"
+
+      - name: Verify app entry and Supabase configuration
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const app = fs.readFileSync('app.js', 'utf8');
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const required = [
+            'wafapass_activate_partner_device',
+            'wafapass_lookup_customer',
+            'wafapass_award_points',
+            'admin-create-partner'
+          ];
+          if (!html.includes('./app.js')) throw new Error('index.html does not load app.js');
+          if (!sw.includes('./app.js')) throw new Error('Service worker does not cache app.js');
+          for (const item of required) if (!app.includes(item)) throw new Error('Missing integration: ' + item);
+          if (/service_role|sb_secret_/i.test(app)) throw new Error('Privileged Supabase key found in browser code');
+          console.log('PWA entry, Supabase integrations and public-key safety checks passed');
+          NODE
+
+      - name: Verify database schema safeguards
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          sql = Path('supabase/schema.sql').read_text()
+          required = [
+              'create table public.profiles',
+              'create table public.partners',
+              'create table public.partner_devices',
+              'create table public.point_transactions',
+              'wafapass_activate_partner_device',
+              'wafapass_award_points',
+              'wafapass_lookup_customer',
+              'enable row level security',
+          ]
+          missing = [x for x in required if x.lower() not in sql.lower()]
+          if missing:
+              raise SystemExit('Missing schema safeguards: ' + ', '.join(missing))
+          print('Database schema source checks passed')
+          PY
