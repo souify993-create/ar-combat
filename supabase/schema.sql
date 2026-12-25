@@ -246,3 +246,38 @@ revoke all on function public.wafapass_activate_partner_device(text) from public
 revoke all on function public.wafapass_award_points(uuid, text) from public, anon;
 grant execute on function public.wafapass_activate_partner_device(text) to authenticated;
 grant execute on function public.wafapass_award_points(uuid, text) to authenticated;
+
+
+-- Limited customer QR lookup: partner-owned device only.
+create or replace function public.wafapass_lookup_customer(
+  p_customer_qr uuid,
+  p_device_token text
+)
+returns table(customer_name text, customer_city text, customer_qr uuid, points_balance bigint)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_partner_id uuid;
+  v_expected_hash bytea;
+  v_presented_hash bytea;
+begin
+  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if p_device_token is null or length(p_device_token) < 32 or length(p_device_token) > 200 then
+    raise exception 'Invalid device token';
+  end if;
+  select p.id into v_partner_id from public.partners p
+    where p.owner_user_id = auth.uid() and p.is_active = true;
+  if v_partner_id is null then raise exception 'Active partner account not found'; end if;
+  v_presented_hash := extensions.digest(convert_to(p_device_token, 'UTF8'), 'sha256');
+  select d.device_token_hash into v_expected_hash from public.partner_devices d where d.partner_id = v_partner_id;
+  if v_expected_hash is null or v_expected_hash is distinct from v_presented_hash then
+    raise exception 'Unregistered partner device';
+  end if;
+  return query select pr.full_name, pr.city, pr.customer_qr, pr.points_balance
+    from public.profiles pr where pr.customer_qr = p_customer_qr and pr.account_role = 'customer';
+end;
+$$;
+revoke all on function public.wafapass_lookup_customer(uuid, text) from public, anon;
+grant execute on function public.wafapass_lookup_customer(uuid, text) to authenticated;
