@@ -178,6 +178,59 @@ body{background:#edf1ef;color:var(--ink);font-family:Inter,-apple-system,BlinkMa
 }
 @media (max-width:767px){.app{max-width:480px}}
 
+
+/* WAFAPASS partner cards: photo first, business name directly underneath */
+#publicPartnerTrack .partner-card{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  flex:0 0 88%!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:hidden!important;
+  padding:0!important;
+  gap:0!important;
+}
+#publicPartnerTrack .partner-card .partner-photo{
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  height:220px!important;
+  min-height:220px!important;
+  max-height:220px!important;
+  flex:0 0 220px!important;
+  object-fit:cover!important;
+}
+#publicPartnerTrack .partner-card .partner-info{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  padding:14px 16px 16px!important;
+  text-align:left!important;
+  background:#fff!important;
+}
+#publicPartnerTrack .partner-card .partner-info h3{
+  display:block!important;
+  visibility:visible!important;
+  opacity:1!important;
+  margin:0!important;
+  padding:0!important;
+  color:#1b3028!important;
+  font-size:17px!important;
+  line-height:1.3!important;
+  font-weight:800!important;
+  overflow-wrap:anywhere;
+}
+@media(min-width:768px){
+  #publicPartnerTrack .partner-card{flex-basis:calc(50% - 9px)!important}
+}
+@media(min-width:1200px){
+  #publicPartnerTrack .partner-card{flex-basis:calc(33.333% - 12px)!important}
+}
+
 </style>
 </head>
 <body><div class="app">
