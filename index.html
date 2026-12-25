@@ -61,6 +61,33 @@ body{background:#edf1ef;color:var(--ink);font-family:Inter,-apple-system,BlinkMa
 #customerCreateBtn:disabled{opacity:.72;cursor:wait}.btn{transition:transform .15s ease,opacity .15s ease}.btn:active{transform:scale(.99)}
 #auth .card{border-radius:22px;box-shadow:0 8px 26px #173e3010}#auth .section-title{font-size:21px}
 @media(max-width:370px){.home-content{padding-left:14px;padding-right:14px}.hero-copy h1{font-size:31px}.quick-categories button{font-size:9px}.discover-card{flex-basis:84%}.partner-photo{width:96px}}
+
+/* Reliable discovery cards and touch-friendly carousels */
+.launch-track,.event-track,.partner-track{display:flex!important;gap:14px;overflow-x:auto!important;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;min-height:270px;padding:0 2px 14px;scrollbar-width:none}
+.launch-track::-webkit-scrollbar,.event-track::-webkit-scrollbar,.partner-track::-webkit-scrollbar{display:none}
+.discover-card,.event-card{flex:0 0 84%!important;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #e5ebe7;border-radius:19px;overflow:hidden;box-shadow:0 7px 22px rgba(16,48,35,.09);scroll-snap-align:start}
+.discover-photo,.event-photo{display:block;position:relative;height:176px;flex:0 0 176px;overflow:hidden}
+.discover-photo img,.event-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.discover-card:active .discover-photo img,.event-card:active .event-photo img{transform:scale(1.025)}
+.discover-tag,.event-date{z-index:1}
+.discover-info,.event-info{display:flex;flex-direction:column;flex:1;min-height:132px}
+.discover-info p,.event-info p{min-height:34px}
+.event-card{flex-basis:88%!important}
+.partner-track{min-height:188px}
+.partner-card{flex:0 0 88%!important;min-height:168px;display:flex;flex-direction:row;align-items:stretch;border:1px solid #e5ebe7;border-radius:19px;overflow:hidden;background:#fff;box-shadow:0 7px 22px rgba(16,48,35,.09);scroll-snap-align:start}
+.partner-photo{width:42%;min-width:42%;height:168px;object-fit:cover;background:#e5ece8}
+.partner-info{padding:14px;min-width:0}
+.partner-info h3{font-size:16px}
+.photo-note{display:block;font-size:9px;color:#98a29d;margin-top:4px}
+.coming-soon-promo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.coming-soon-kicker{font-size:9px;font-weight:900;letter-spacing:.15em;color:#bfe4d4;display:block;margin-bottom:7px}
+.coming-soon-promo strong{font-size:21px;line-height:1.12;display:block}
+.coming-soon-promo p{font-size:11px;max-width:210px}
+.coming-soon-promo .store-chips{display:flex;flex-direction:column;align-items:stretch;gap:7px;flex:0 0 45%}
+.coming-soon-promo .store-chips span{white-space:nowrap;justify-content:center;font-size:9px}
+.coming-soon-promo .store-chips svg{width:14px;height:14px}
+.home-section{scroll-margin-top:14px}
+.quick-categories button{cursor:pointer;touch-action:manipulation}
 </style>
 </head>
 <body><div class="app">
@@ -69,7 +96,7 @@ body{background:#edf1ef;color:var(--ink);font-family:Inter,-apple-system,BlinkMa
 <div class="home-hero" id="homeHero"><div class="hero-shade"></div><div class="hero-copy"><span class="hero-kicker">DISCOVER · EXPERIENCE · EARN</span><h1 id="heroTitle">Discover Casablanca, one great place at a time.</h1><p id="heroSubtitle">New addresses, favourite cafés, local experiences and rewards — all in one pass.</p><button class="hero-cta" onclick="go('auth')">Create your WafaPass <i data-lucide="arrow-right"></i></button></div><div class="hero-pagination" id="heroPagination"></div></div>
 <div class="home-content">
 <div class="quick-categories"><button onclick="document.getElementById('newPlaces').scrollIntoView({behavior:'smooth'})"><i data-lucide="utensils"></i><span>Restaurants</span></button><button onclick="document.getElementById('newPlaces').scrollIntoView({behavior:'smooth'})"><i data-lucide="coffee"></i><span>Coffee</span></button><button onclick="document.getElementById('newPlaces').scrollIntoView({behavior:'smooth'})"><i data-lucide="shopping-bag"></i><span>Shops</span></button><button onclick="document.getElementById('newPlaces').scrollIntoView({behavior:'smooth'})"><i data-lucide="hotel"></i><span>Hotels</span></button><button onclick="document.getElementById('upcomingEvents').scrollIntoView({behavior:'smooth'})"><i data-lucide="calendar-days"></i><span>Events</span></button></div>
-<div class="app-promo"><div><strong>WAFAPASS<br>in your pocket</strong><p>Install the app on Android or iPhone.</p></div><div class="store-chips"><span><img src="https://cdn.simpleicons.org/android/FFFFFF" alt="" width="15" height="15"> Android</span><span><img src="https://cdn.simpleicons.org/apple/FFFFFF" alt="" width="15" height="15"> iPhone & iPad</span></div></div>
+<div class="app-promo coming-soon-promo"><div><span class="coming-soon-kicker">WAFAPASS APP</span><strong>Native apps<br>coming soon</strong><p>Android and iOS apps are in development.</p></div><div class="store-chips"><span><i data-lucide="smartphone"></i> Android · Coming soon</span><span><i data-lucide="apple"></i> iOS · Coming soon</span></div></div>
 <section id="newPlaces" class="home-section"><div class="section-heading"><div><h2>New & worth discovering</h2><p>Fresh addresses and places around Casablanca</p></div><span class="live-label"><span></span> CITY GUIDE</span></div><div class="launch-track" id="launchTrack"></div></section>
 <section id="upcomingEvents" class="home-section"><div class="section-heading"><div><h2>Upcoming events</h2><p>What's happening next in the city</p></div><i data-lucide="calendar-clock"></i></div><div class="event-track" id="eventTrack"></div></section>
 <section id="partnerDirectory" class="home-section"><div class="section-heading"><div><h2>WAFAPASS partners</h2><p>Businesses officially enrolled in the network</p></div><span class="partner-count">FOUNDING PARTNERS</span></div><div class="partner-track" id="publicPartnerTrack"></div><p class="directory-note">Only enrolled businesses appear here. New partner locations and their official photos will be added as they join.</p></section>
