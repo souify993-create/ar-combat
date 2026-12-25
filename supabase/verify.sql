@@ -2,14 +2,14 @@
 -- Read-only verification: this script does not modify data.
 
 select
-  table_name,
-  row_security
-from information_schema.tables t
-join pg_class c on c.relname = t.table_name
-join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
-where t.table_schema = 'public'
-  and t.table_name in ('profiles', 'partners', 'partner_devices', 'point_transactions')
-order by t.table_name;
+  c.relname as table_name,
+  c.relrowsecurity as row_security
+from pg_class c
+join pg_namespace n on n.oid = c.relnamespace
+where n.nspname = 'public'
+  and c.relkind = 'r'
+  and c.relname in ('profiles', 'partners', 'partner_devices', 'point_transactions')
+order by c.relname;
 
 select
   routine_name,
