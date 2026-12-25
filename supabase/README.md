@@ -19,6 +19,10 @@ The backend source is committed, but it has **not** been applied to a live Supab
    set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
      || jsonb_build_object('role', 'admin')
    where email = 'YOUR_ADMIN_EMAIL';
+
+   update public.profiles
+   set account_role = 'admin'
+   where id = (select id from auth.users where email = 'YOUR_ADMIN_EMAIL');
    ```
    Replace the placeholder with the administrator email used for WAFAPASS.
 4. Deploy `admin-create-partner` with JWT verification enabled. Configure the function's server-side Supabase URL and service-role secret using the project's Edge Function secrets. Never put the service-role secret in browser code.
