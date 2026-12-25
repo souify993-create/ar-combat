@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E85D4A">
+<meta name="description" content="WAFAPASS — everyday rewards across Morocco.">
+<link rel="manifest" href="./manifest.json">
+<title>WAFAPASS — Morocco Daily Rewards</title>
+<style>
+:root{--bg:#fff7f5;--paper:#fff;--ink:#1c1317;--muted:#765f68;--line:#f1dce0;--coral:#e85d4a;--rose:#d94e7a;--soft:#ffeae6;--grad:linear-gradient(135deg,#e85d4a,#d94e7a);--shadow:0 12px 30px #35131b12}
+*{box-sizing:border-box}body{margin:0;background:#1c1317;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}.app{max-width:480px;min-height:100dvh;margin:auto;background:var(--bg);position:relative;overflow:hidden}.screen{display:none;min-height:100dvh;padding-bottom:88px}.screen.active{display:block}.hero{padding:26px 22px 28px;color:white;background:linear-gradient(155deg,#e85d4a,#d94e7a 65%,#812e50);border-radius:0 0 28px 28px;min-height:290px;display:flex;flex-direction:column;justify-content:space-between}.brand{font-size:18px;font-weight:900;letter-spacing:.12em;display:flex;align-items:center;gap:10px}.brand-mark{width:38px;height:38px;background:white;color:var(--coral);border-radius:13px;display:grid;place-items:center;font-size:22px;font-weight:900}.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.8}.hero h1{font-size:30px;line-height:1.1;margin:12px 0 8px;max-width:360px}.hero p{font-size:14px;line-height:1.5;color:#ffe9e5;margin:0 0 20px}.content{padding:20px}.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:var(--shadow)}.section-title{font-size:18px;font-weight:850;margin:0 0 5px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.btn{border:0;border-radius:14px;padding:14px 16px;font-size:14px;font-weight:800;cursor:pointer;width:100%;background:var(--grad);color:white}.btn.dark{background:var(--ink)}.btn.light{background:white;color:var(--ink);border:1px solid var(--line)}.btn.small{width:auto;padding:10px 13px;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.field{margin:13px 0}.field label{display:block;font-size:12px;font-weight:800;color:var(--muted);margin:0 0 7px}.field input,.field select{width:100%;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fffdfc;font:inherit;font-size:14px;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--coral)}.top{padding:16px 20px;background:white;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:4}.top .brand{color:var(--ink);font-size:15px}.top .brand-mark{width:32px;height:32px;border-radius:10px;background:var(--grad);color:white}.pill{background:var(--soft);color:var(--coral);font-size:11px;font-weight:850;padding:7px 11px;border-radius:99px}.pass{background:var(--grad);color:white;border-radius:23px;padding:20px;box-shadow:0 16px 34px #d94e7a40}.pass-top{display:flex;justify-content:space-between;font-size:11px;font-weight:850;letter-spacing:.1em}.points{font-size:38px;font-weight:900;margin:16px 0 0}.pass small{color:#ffe9e5}.qrbox{background:white;color:var(--ink);width:190px;margin:18px auto 0;border-radius:16px;padding:12px;text-align:center}.qrbox img{display:block;width:154px;height:154px;margin:auto}.qrbox strong{display:block;font-size:11px;letter-spacing:.08em;margin-top:6px}.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}.stamp{aspect-ratio:1;border-radius:50%;border:1.5px dashed #ffffffa8;display:grid;place-items:center;font-size:11px;font-weight:900}.stamp.filled{background:white;color:var(--coral);border-style:solid}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);background:white;border-top:1px solid var(--line);display:none;justify-content:space-around;padding:10px 4px max(12px,env(safe-area-inset-bottom));z-index:8}.nav.show{display:flex}.nav button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:750;display:grid;gap:4px;justify-items:center;min-width:65px;cursor:pointer}.nav button.active{color:var(--coral)}.nav b{font-size:19px}.reward{display:flex;gap:13px;align-items:center}.reward-icon{width:54px;height:54px;flex:none;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:25px}.reward h3{font-size:14px;margin:0 0 4px}.reward p{font-size:12px;color:var(--muted);margin:0}.reward .btn{width:auto;white-space:nowrap;padding:10px 12px;font-size:12px}.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{border:1px solid var(--line);background:white;border-radius:99px;padding:9px 13px;font-size:12px;font-weight:800;color:var(--muted)}.tabs button.active{background:var(--ink);color:white;border-color:var(--ink)}.stat{font-size:27px;font-weight:900}.notice{background:#fff1e9;border:1px solid #f7d6c8;border-radius:14px;padding:12px;color:#784336;font-size:12px;line-height:1.5}.hide{display:none!important}.list-item{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}.list-item:last-child{border:0}.stamp-options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.stamp-options button{border:1px solid var(--line);border-radius:13px;background:white;padding:13px 4px;font-size:14px;font-weight:900;color:var(--coral)}.stamp-options button:active{background:var(--soft)}.camera{width:100%;border-radius:15px;background:#20171b;aspect-ratio:4/3;object-fit:cover}.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 16px;border-radius:99px;font-size:12px;font-weight:800;z-index:20;display:none;max-width:90%;text-align:center}.toast.show{display:block}.foot{font-size:11px;color:var(--muted);text-align:center;padding:8px 20px 24px}.link{color:var(--coral);font-weight:800;text-decoration:none;cursor:pointer}
+</style>
+</head>
+<body><div class="app">
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="brand"><span class="brand-mark">W</span> WAFAPASS</div>
+  <div><div class="eyebrow">Morocco daily rewards</div><h1>Your visits. Your points. Your rewards.</h1><p>One digital pass for cafés, restaurants, shops, cinema, gaming and more.</p><button class="btn" onclick="go('auth')">Get your WafaPass</button></div>
+ </div>
+ <div class="content">
+  <div class="card"><div class="eyebrow" style="color:var(--coral)">One pass, many places</div><h2 class="section-title">Collect points wherever you go.</h2><p class="muted">Show your personal QR card at a participating partner. Their staff scans it and adds your points.</p></div>
+  <div class="card"><div class="row"><div><h2 class="section-title">Rewards that matter</h2><p class="muted">Use points for partner offers.</p></div><span style="font-size:28px">🎁</span></div><div class="row" style="margin-top:15px"><span class="pill">Coffee</span><span class="pill">Cinema</span><span class="pill">Gaming</span><span class="pill">Hotels</span></div></div>
+  <div class="notice">WAFAPASS preview. Partner offers and $WAFA token features will be activated when officially available.</div>
+  <p class="foot">WAFAPASS • Made for Morocco</p>
+ </div>
+</section>
+
+<section id="auth" class="screen">
+ <div class="content" style="padding-top:34px"><div class="brand" style="color:var(--ink)"><span class="brand-mark" style="background:var(--grad);color:white">W</span> WAFAPASS</div>
+  <div class="card" style="margin-top:24px"><h2 class="section-title">Create your pass</h2><p class="muted">Your personal QR card will be generated after registration.</p>
+   <div class="field"><label>Full name</label><input id="name" autocomplete="name" placeholder="Your full name"></div>
+   <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+   <div class="field"><label>City</label><select id="city"><option>Casablanca</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Agadir</option><option>Other</option></select></div>
+   <button class="btn" onclick="createCustomer()">Create my WafaPass</button>
+   <button class="btn light" style="margin-top:9px" onclick="go('home')">Back</button>
+  </div><div class="notice">This preview saves demo data only on this device. Real accounts and secure sign-in will be connected before launch.</div>
+ </div>
+</section>
+
+<section id="customer" class="screen">
+ <header class="top"><div class="brand"><span class="brand-mark">W</span> WAFAPASS</div><span class="pill" id="memberName">Member</span></header>
+ <div id="customer-pass" class="content">
+  <div class="pass"><div class="pass-top"><span>WAFA DIGITAL PASS</span><span>MEMBER</span></div><div class="points" id="customerPoints">0 PTS</div><small>YOUR REWARD POINTS</small><div class="stamps" id="stampGrid"></div><div class="qrbox"><img id="memberQr" alt="Your personal WafaPass QR"><strong id="memberCode">WAFA-</strong></div></div>
+  <p class="muted" style="text-align:center;margin:13px 0">Show this QR code to the staff at a WAFAPASS partner.</p>
+ </div>
+ <div id="customer-rewards" class="content hide"><h2 class="section-title">Available rewards</h2><p class="muted" style="margin-bottom:15px">Redeem your points for partner offers.</p><div id="rewardList"></div></div>
+ <div id="customer-wallet" class="content hide"><div class="card"><div class="eyebrow">Your points</div><div class="stat" id="walletPoints">0 PTS</div><div class="eyebrow" style="margin-top:18px">$WAFA • FUTURE ALLOCATION</div><div class="stat" style="color:var(--coral)">Locked until 2030</div><p class="muted">The $WAFA feature is not active. Points are for WAFAPASS rewards and are not a cryptocurrency.</p></div></div>
+ <div id="customer-profile" class="content hide"><div class="card"><h2 class="section-title">Your profile</h2><div id="profileDetails" class="muted"></div><button class="btn light" style="margin-top:18px" onclick="signOut()">Sign out</button></div></div>
+</section>
+
+<section id="partner" class="screen">
+ <header class="top"><div class="brand"><span class="brand-mark">W</span> WAFAPASS</div><span class="pill">Partner access</span></header>
+ <div class="content"><div class="card"><h2 class="section-title" id="partnerTitle">Partner stamping</h2><p class="muted">Scan a customer's WafaPass QR code, then choose the points to award.</p>
+  <video id="camera" class="camera hide" playsinline></video><canvas id="scanCanvas" class="hide"></canvas>
+  <button class="btn dark" id="scanBtn" onclick="startScan()">Scan customer QR</button>
+  <div class="field"><label>Or enter customer code</label><input id="customerCode" placeholder="WAFA-XXXXXXXX"></div><button class="btn" onclick="findCustomer()">Find customer</button>
+  <div id="customerFound" class="hide" style="margin-top:18px"><div class="notice" id="foundInfo"></div><h3 style="font-size:14px;margin:15px 0 4px">Choose stamp value</h3><div class="stamp-options" id="stampOptions"></div></div>
+ </div>
+ <div class="card"><div class="row"><h3 class="section-title">Recent stamps</h3><span class="pill">This device</span></div><div id="partnerHistory" class="muted">No stamps yet.</div></div>
+ <button class="btn light" onclick="partnerSignOut()">Exit partner view</button><p class="foot">Preview mode — partner access is not yet secured or synced.</p></div>
+</section>
+
+<section id="admin" class="screen">
+ <header class="top"><div class="brand"><span class="brand-mark">W</span> WAFAPASS</div><span class="pill">Admin preview</span></header>
+ <div class="content"><div class="card"><h2 class="section-title">Register a partner</h2><p class="muted">Add the single business email provided by the owner.</p>
+  <div class="field"><label>Business name</label><input id="newPartnerName" placeholder="Café / Restaurant / Shop"></div>
+  <div class="field"><label>Owner email</label><input id="newPartnerEmail" type="email" placeholder="owner@business.com"></div>
+  <button class="btn" onclick="addPartner()">Create partner record</button>
+ </div><div class="card"><h2 class="section-title">Registered partners</h2><div id="partnerList" class="muted">No partners added yet.</div></div><button class="btn light" onclick="go('home')">Close admin preview</button><p class="foot">Admin preview only. Do not use real passwords or customer data.</p></div>
+</section>
+
+<nav id="customerNav" class="nav"><button class="active" data-panel="customer-pass" onclick="customerTab('customer-pass',this)"><b>▣</b>Pass</button><button data-panel="customer-rewards" onclick="customerTab('customer-rewards',this)"><b>♢</b>Rewards</button><button data-panel="customer-wallet" onclick="customerTab('customer-wallet',this)"><b>◉</b>Wallet</button><button data-panel="customer-profile" onclick="customerTab('customer-profile',this)"><b>☺</b>Profile</button></nav>
+</div><div class="toast" id="toast"></div>
+<script>
+const DB='wafapass_preview_v1';
+const getDB=()=>JSON.parse(localStorage.getItem(DB)||'{"customers":[],"partners":[],"stamps":[]}');
+const setDB=d=>localStorage.setItem(DB,JSON.stringify(d));
+let currentCustomer=null,selectedCustomer=null,scanStream=null,scanLoop=null;
+const rewards=[{name:'Free coffee',points:300,icon:'☕',desc:'Redeem at participating cafés.'},{name:'Cinema discount',points:500,icon:'🎬',desc:'Discount on a participating cinema ticket.'},{name:'Gaming voucher',points:700,icon:'🎮',desc:'Gaming voucher from an available partner.'},{name:'Hotel perk',points:1000,icon:'🏨',desc:'Special offer at a participating hotel.'}];
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.getElementById('customerNav').classList.toggle('show',id==='customer');if(id==='admin')renderPartners();if(id==='partner')renderHistory()}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function createCustomer(){const name=document.getElementById('name').value.trim(),email=document.getElementById('email').value.trim().toLowerCase(),city=document.getElementById('city').value;if(!name||!email||!email.includes('@'))return toast('Enter your name and a valid email');const db=getDB();if(db.customers.some(c=>c.email===email)){currentCustomer=db.customers.find(c=>c.email===email);return openCustomer()}const id='WAFA-'+crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase();currentCustomer={id,name,email,city,points:0,stamps:0};db.customers.push(currentCustomer);setDB(db);openCustomer()}
+function openCustomer(){if(!currentCustomer)return;go('customer');renderCustomer()}
+function renderCustomer(){const c=currentCustomer;document.getElementById('memberName').textContent=c.name.split(' ')[0];document.getElementById('customerPoints').textContent=c.points.toLocaleString()+' PTS';document.getElementById('walletPoints').textContent=c.points.toLocaleString()+' PTS';document.getElementById('memberCode').textContent=c.id;document.getElementById('memberQr').src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent(c.id);document.getElementById('profileDetails').textContent=c.name+' • '+c.email+' • '+c.city;const grid=document.getElementById('stampGrid');grid.innerHTML='';for(let i=1;i<=10;i++){const el=document.createElement('div');el.className='stamp'+(i<=c.stamps?' filled':'');el.textContent=i<=c.stamps?'✓':i;grid.appendChild(el)}document.getElementById('rewardList').innerHTML=rewards.map(r=>'<div class="card reward"><div class="reward-icon">'+r.icon+'</div><div style="flex:1"><h3>'+r.name+'</h3><p>'+r.desc+'</p><strong style="font-size:12px;color:var(--coral)">'+r.points+' PTS</strong></div><button class="btn" onclick="redeem('+r.points+')">Redeem</button></div>').join('')}
+function customerTab(id,btn){['customer-pass','customer-rewards','customer-wallet','customer-profile'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));document.querySelectorAll('#customerNav button').forEach(b=>b.classList.toggle('active',b===btn))}
+function signOut(){currentCustomer=null;go('home')}
+function redeem(points){if(!currentCustomer||currentCustomer.points<points)return toast('Not enough points');const db=getDB();const c=db.customers.find(x=>x.id===currentCustomer.id);if(!c)return toast('Customer not found');c.points-=points;currentCustomer=c;setDB(db);renderCustomer();toast('Reward redeemed in preview')}
+function partnerPreview(){go('partner')}
+function findCustomer(){const code=document.getElementById('customerCode').value.trim().toUpperCase();const db=getDB();selectedCustomer=db.customers.find(c=>c.id===code)||null;if(!selectedCustomer)return toast('Customer not found on this device');showFound()}
+function showFound(){document.getElementById('customerFound').classList.remove('hide');document.getElementById('foundInfo').textContent=selectedCustomer.name+' • '+selectedCustomer.city+' • '+selectedCustomer.points+' points';document.getElementById('stampOptions').innerHTML=[100,200,300,400,500,600,700,800,900,1000].map(n=>'<button onclick="award('+n+')">+'+n+'</button>').join('')}
+function award(points){if(!selectedCustomer)return;const db=getDB(),c=db.customers.find(x=>x.id===selectedCustomer.id);if(!c)return toast('Customer not found');c.points+=points;c.stamps+=1;db.stamps.unshift({customer:c.name,code:c.id,points,partner:'Demo partner',at:new Date().toISOString()});setDB(db);selectedCustomer=c;if(currentCustomer&&currentCustomer.id===c.id){currentCustomer=c}showFound();renderHistory();toast('Added '+points+' points');}
+async function startScan(){if(!('BarcodeDetector'in window))return toast('QR scanning is not supported in this browser. Enter the code instead.');try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});const v=document.getElementById('camera');v.srcObject=scanStream;v.classList.remove('hide');await v.play();document.getElementById('scanBtn').textContent='Scanning…';const detector=new BarcodeDetector({formats:['qr_code']});const canvas=document.getElementById('scanCanvas'),ctx=canvas.getContext('2d');scanLoop=setInterval(async()=>{if(v.readyState<2)return;canvas.width=v.videoWidth;canvas.height=v.videoHeight;ctx.drawImage(v,0,0);const codes=await detector.detect(canvas);if(codes.length){document.getElementById('customerCode').value=codes[0].rawValue;stopScan();findCustomer()}},500)}catch(e){toast('Camera access unavailable. Enter the code instead.');stopScan()}}
+function stopScan(){if(scanLoop)clearInterval(scanLoop);scanLoop=null;if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null;document.getElementById('camera').classList.add('hide');document.getElementById('scanBtn').textContent='Scan customer QR'}
+function renderHistory(){const db=getDB(),items=db.stamps.slice(0,8);document.getElementById('partnerHistory').innerHTML=items.length?items.map(s=>'<div class="list-item"><strong>+'+s.points+' points</strong> · '+s.customer+'<br><span class="muted">'+new Date(s.at).toLocaleString()+'</span></div>').join(''):'No stamps yet.'}
+function partnerSignOut(){stopScan();selectedCustomer=null;document.getElementById('customerFound').classList.add('hide');go('home')}
+function adminPreview(){go('admin')}
+function addPartner(){const name=document.getElementById('newPartnerName').value.trim(),email=document.getElementById('newPartnerEmail').value.trim().toLowerCase();if(!name||!email.includes('@'))return toast('Enter business name and owner email');const db=getDB();if(db.partners.some(p=>p.email===email))return toast('This email is already registered');db.partners.push({name,email,createdAt:new Date().toISOString()});setDB(db);document.getElementById('newPartnerName').value='';document.getElementById('newPartnerEmail').value='';renderPartners();toast('Partner record added')}
+function renderPartners(){const ps=getDB().partners;document.getElementById('partnerList').innerHTML=ps.length?ps.map(p=>'<div class="list-item"><strong>'+p.name+'</strong><br>'+p.email+'</div>').join(''):'No partners added yet.'}
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
