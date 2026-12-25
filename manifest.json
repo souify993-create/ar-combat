@@ -6,5 +6,18 @@
   "display": "standalone",
   "background_color": "#FFF8F7",
   "theme_color": "#D85B58",
-  "description": "One digital loyalty pass for everyday rewards across Morocco."
+  "description": "One digital loyalty pass for everyday rewards across Morocco.",
+  "icons": [
+    {
+      "src": "./wafapass-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "orientation": "portrait",
+  "categories": [
+    "lifestyle",
+    "shopping"
+  ]
 }
