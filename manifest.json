@@ -1,0 +1,10 @@
+{
+  "name": "WAFAPASS — Morocco Daily Rewards",
+  "short_name": "WAFAPASS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFF7F5",
+  "theme_color": "#E85D4A",
+  "description": "One digital loyalty pass for everyday rewards across Morocco."
+}
