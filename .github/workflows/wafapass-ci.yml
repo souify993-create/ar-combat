@@ -73,10 +73,10 @@ jobs:
           from pathlib import Path
           sql = Path('supabase/schema.sql').read_text()
           required = [
-              'create table public.profiles',
-              'create table public.partners',
-              'create table public.partner_devices',
-              'create table public.point_transactions',
+              'create table if not exists public.profiles',
+              'create table if not exists public.partners',
+              'create table if not exists public.partner_devices',
+              'create table if not exists public.point_transactions',
               'wafapass_activate_partner_device',
               'wafapass_award_points',
               'wafapass_lookup_customer',
