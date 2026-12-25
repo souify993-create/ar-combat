@@ -23,6 +23,7 @@ create table if not exists public.partners (
   stamp_mode text not null check (stamp_mode in ('visit', 'purchase')),
   stamp_points integer not null
     check (stamp_points between 100 and 1000 and stamp_points % 100 = 0),
+  image_url text,
   is_active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -286,3 +287,29 @@ end;
 $$;
 revoke all on function public.wafapass_lookup_customer(uuid, text) from public, anon;
 grant execute on function public.wafapass_lookup_customer(uuid, text) to authenticated;
+
+
+-- Public partner photos: public downloads, administrator-only uploads.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('partner-photos', 'partner-photos', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public=true, file_size_limit=5242880, allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+
+drop policy if exists "WAFAPASS admins upload partner photos" on storage.objects;
+create policy "WAFAPASS admins upload partner photos"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'partner-photos'
+    and (select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
+  );
+
+create or replace function public.wafapass_public_partners()
+returns table(business_name text, image_url text, stamp_mode text, stamp_points integer)
+language sql stable security definer set search_path = ''
+as $$
+  select p.business_name, p.image_url, p.stamp_mode, p.stamp_points
+  from public.partners p
+  where p.is_active = true
+  order by p.created_at desc;
+$$;
+revoke all on function public.wafapass_public_partners() from public;
+grant execute on function public.wafapass_public_partners() to anon, authenticated;
