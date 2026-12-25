@@ -1,0 +1,4 @@
+project_id = "wafapass"
+
+[functions.admin-create-partner]
+verify_jwt = true
