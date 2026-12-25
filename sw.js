@@ -1,4 +1,4 @@
-const CACHE='wafapass-shell-v17';
+const CACHE='wafapass-shell-v18';
 const APP_SHELL=['./','./index.html','./manifest.json','./app.js','./wafapass-logo.svg','./wallet-metamask.svg','./wallet-bybit.svg','./wallet-phantom.svg','./wallet-trust.svg'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(APP_SHELL);await self.skipWaiting()})())});
 self.addEventListener('activate',event=>{event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('wafapass-shell-')&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})())});
