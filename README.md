@@ -2,21 +2,29 @@
 
 WAFAPASS is a Morocco-first, mobile-first loyalty PWA prototype.
 
-## Current preview features
-- Customer registration and a personal QR loyalty pass
+## Current customer and partner preview
+- Customer registration and personal QR loyalty pass
 - Customer points balance, sample rewards and profile
-- Partner sign-in preview using the business email and a generated initial preview password
-- One partner record per business email in the local preview
-- Partner chooses whether points are earned per visit or per purchase
-- Partner chooses one stamp value from 100 to 1,000 points
-- Partner scans a customer's QR code where the browser supports `BarcodeDetector`, or enters the customer's code manually
-- Admin preview to register partner records
+- Partner sign-in preview and QR/manual customer lookup
+- Partner stamp mode: per visit or per purchase
+- Configurable partner stamp value from 100 to 1,000 points
+- Admin preview for partner registration
 - Installable PWA shell
 
-## Important limitations
-This is still a **front-end preview only**. Data is stored in the browser's `localStorage`; it does not sync across devices. The partner preview password is stored locally and is not secure. The one-device-per-partner rule is **not enforced**. Customer and partner identities are not authenticated by a server, and point changes are not an authoritative ledger. Do not enter real customer or business data.
+## Backend source prepared
+An isolated Supabase backend foundation is now included under `supabase/`:
+- Relational profiles, partners, device registrations and point transactions
+- Row Level Security policies
+- Server-side partner-device activation and points-award functions
+- Admin-only partner account provisioning Edge Function
+- Setup and read-only verification instructions
 
-Before public launch, connect a dedicated WAFAPASS backend with secure customer and partner authentication, server-side point transactions, and server-enforced single-device partner sessions. Do not reuse the Cairo Verre Supabase project. $WAFA remains a concept shown as locked until 2030; there is no token, wallet, conversion, or trading implementation.
+**The backend has not yet been deployed or connected.** The connected Supabase account currently has only the Cairo Verre project, which must not be reused. A separate WAFAPASS Supabase project is required before applying `supabase/schema.sql` or deploying Edge Functions. See [supabase/README.md](supabase/README.md).
+
+## Preview limitations
+The current PWA still stores demo data in browser `localStorage`. It does not sync across devices and is not secure authentication. Do not enter real customer or business data until the backend integration and tests are complete.
+
+The one-device-per-partner lock and server-side points ledger are designed in the backend source but are not active until deployment. $WAFA remains separate from loyalty points and is not implemented as a token, wallet, exchange, or investment product.
 
 ## Run locally
 Serve this folder over HTTPS or localhost so camera and PWA features can work.
